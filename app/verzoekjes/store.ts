@@ -8,7 +8,7 @@
 // Zie VERZOEKJES.md.
 
 import { databaseNamen, geefOpslag } from "./redis";
-import type { Match, Verzoek, VerzoekStatus } from "./types";
+import type { Match, Online, Verzoek, VerzoekStatus } from "./types";
 
 const VOORVOEGSEL = "verzoekjes:feest:";
 /** Zoveel verzoekjes past er per feest op de lijst. */
@@ -155,7 +155,7 @@ export async function voegVerzoekToe(
 async function werkBij(
   feest: string,
   id: string,
-  wijziging: Partial<Pick<Verzoek, "status" | "match">>
+  wijziging: Partial<Pick<Verzoek, "status" | "match" | "online">>
 ): Promise<boolean> {
   const redis = geefOpslag();
   if (!redis) {
@@ -181,6 +181,11 @@ export function zetStatus(feest: string, id: string, status: VerzoekStatus) {
 /** Een andere match kiezen, of met `null` de match weghalen. */
 export function zetMatch(feest: string, id: string, match: Match | null) {
   return werkBij(feest, id, { match });
+}
+
+/** Wat er online over een verzoekje zonder match gevonden is (of null: niets). */
+export function zetOnline(feest: string, id: string, online: Online | null) {
+  return werkBij(feest, id, { online });
 }
 
 /**
@@ -409,4 +414,31 @@ export async function teVaak(ip: string, soort: string, max = REM_MAX): Promise<
 /** Het ip-adres van de bezoeker, voor de rem hierboven. */
 export function geefIp(request: Request): string {
   return request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "onbekend";
+}
+
+// ---- wat er online is opgezocht, zodat we niets twee keer vragen ----
+
+const ONLINE_SLEUTEL = "verzoekjes:online";
+const geheugenOnline = new Map<string, string>();
+
+/** Eerder opgezochte uitkomst: { tijd, online } of null als er nog niets is. */
+export async function leesOnlineOnthouden(
+  vraag: string
+): Promise<{ tijd: number; online: Online | null } | null> {
+  const redis = geefOpslag();
+  const ruw = redis ? await redis.hget(ONLINE_SLEUTEL, vraag) : geheugenOnline.get(vraag);
+  if (ruw === null || ruw === undefined) return null;
+  try {
+    const waarde = typeof ruw === "string" ? JSON.parse(ruw) : ruw;
+    return waarde && typeof waarde === "object" && "tijd" in waarde ? waarde : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function onthoudOnline(vraag: string, online: Online | null): Promise<void> {
+  const waarde = JSON.stringify({ tijd: Date.now(), online });
+  const redis = geefOpslag();
+  if (redis) await redis.hset(ONLINE_SLEUTEL, { [vraag]: waarde });
+  else geheugenOnline.set(vraag, waarde);
 }

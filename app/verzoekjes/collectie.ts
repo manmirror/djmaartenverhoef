@@ -269,6 +269,23 @@ function isBeter(rij: Rij, score: number, ander: Rij, anderScore: number): boole
   return rij.track.t.length < ander.track.t.length;
 }
 
+/**
+ * Of een nummer van buiten de collectie (bv. van Deezer) past bij wat de gast
+ * typte, met dezelfde strenge regels als het koppelen aan de collectie. Geeft
+ * een score, of null als het niet past.
+ */
+export function pastBij(
+  titel: string,
+  artiest: string,
+  kandidaat: { titel: string; artiest: string }
+): number | null {
+  const rij = maakRij(
+    { t: kandidaat.titel, a: kandidaat.artiest, b: null, k: null, g: null, y: null },
+    -1
+  );
+  return beoordeel(rij, woorden(`${titel} ${artiest}`), normaliseer(titel));
+}
+
 /** Hoeveel versies van dit nummer er in de collectie staan, deze meegeteld. */
 function versiesVan(track: CollectieTrack): number {
   const kern = kernVan(track.t).join(" ");
@@ -350,10 +367,16 @@ export function zoekInCollectie(vraag: string, limiet = 12): Zoekresultaat[] {
 
 /**
  * Waaraan we zien dat twee verzoekjes om hetzelfde nummer gaan. Met een match
- * is dat het nummer uit de collectie, anders wat de gast typte.
+ * is dat het nummer uit de collectie, anders wat er online gevonden is, en
+ * anders wat de gast typte.
  */
+export function getypt(verzoek: Verzoek): string {
+  return `v:${normaliseer(verzoek.titel)}|${normaliseer(verzoek.artiest)}`;
+}
+
 export function kenmerk(verzoek: Verzoek): string {
-  return verzoek.match
-    ? `m:${normaliseer(verzoek.match.titel)}|${normaliseer(verzoek.match.artiest)}`
-    : `v:${normaliseer(verzoek.titel)}|${normaliseer(verzoek.artiest)}`;
+  const gevonden = verzoek.match ?? verzoek.online;
+  return gevonden
+    ? `m:${normaliseer(gevonden.titel)}|${normaliseer(gevonden.artiest)}`
+    : getypt(verzoek);
 }

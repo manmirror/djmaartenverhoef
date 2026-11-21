@@ -638,6 +638,9 @@ html[data-booth-thema="licht"]:has(.bt-pagina) body{background:#f5f3f8;}
 }
 .bt-bpm small{font-size:10px; font-weight:800; color:var(--muted);}
 .bt-bpm-leeg{color:var(--muted);}
+/* Tempo van Deezer, niet uit je eigen collectie: gedempt, met de bron eronder. */
+.bt-bpm-online{color:var(--muted);}
+.bt-bron{font-size:10px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);}
 .bt-toon{font-size:11px; font-weight:800; color:var(--bt-accent-tekst); letter-spacing:0.04em;}
 .bt-acties{display:flex; flex-direction:column; gap:6px;}
 .bt-acties button{

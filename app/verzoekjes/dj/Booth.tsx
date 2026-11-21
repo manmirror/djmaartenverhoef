@@ -822,12 +822,17 @@ function plat(waarde: string): string {
 }
 
 /** Nummers zonder bpm achteraan, zodat de bpm-sortering bruikbaar blijft. */
+/** Het tempo uit de collectie, of zonder match dat van Deezer. */
+function bpmVan(verzoek: Verzoek): number | null {
+  return verzoek.match ? verzoek.match.bpm : (verzoek.online?.bpm ?? null);
+}
+
 function sorteer(verzoeken: Verzoek[], sortering: Sortering): Verzoek[] {
   const gesorteerd = [...verzoeken];
   if (sortering === "bpm") {
     gesorteerd.sort((a, b) => {
-      const bpmA = a.match?.bpm ?? null;
-      const bpmB = b.match?.bpm ?? null;
+      const bpmA = bpmVan(a);
+      const bpmB = bpmVan(b);
       if (bpmA === null && bpmB === null) return b.tijd - a.tijd;
       if (bpmA === null) return 1;
       if (bpmB === null) return -1;
@@ -878,13 +883,16 @@ function Rij({
   });
 
   const { match } = verzoek;
+  // Niet in de collectie, maar wel bij Deezer gevonden.
+  const online = match ? null : (verzoek.online ?? null);
+  const gevonden = match ?? online;
   const gevraagd = [verzoek.titel, verzoek.artiest].filter(Boolean).join(" — ");
   // Wat de gast typte alleen tonen als het afwijkt van wat we vonden: een
   // andere titel, of een artiest die niet in die van de match voorkomt.
   const toonGevraagd =
-    match !== null &&
-    (plat(verzoek.titel) !== plat(match.titel) ||
-      (verzoek.artiest !== "" && !plat(match.artiest).includes(plat(verzoek.artiest))));
+    gevonden !== null &&
+    (plat(verzoek.titel) !== plat(gevonden.titel) ||
+      (verzoek.artiest !== "" && !plat(gevonden.artiest).includes(plat(verzoek.artiest))));
 
   return (
     <li
@@ -907,9 +915,9 @@ function Rij({
         </button>
       )}
       <div className="bt-rij-tekst">
-        <div className="bt-titel">{match ? match.titel : verzoek.titel}</div>
-        {(match ? match.artiest : verzoek.artiest) && (
-          <div className="bt-artiest">{match ? match.artiest : verzoek.artiest}</div>
+        <div className="bt-titel">{gevonden ? gevonden.titel : verzoek.titel}</div>
+        {(gevonden ? gevonden.artiest : verzoek.artiest) && (
+          <div className="bt-artiest">{gevonden ? gevonden.artiest : verzoek.artiest}</div>
         )}
         {toonGevraagd && <div className="bt-gevraagd">gevraagd: “{gevraagd}”</div>}
         {/* Een naam of een berichtje van de gast; dat laatste kan een zin zijn. */}
@@ -921,6 +929,17 @@ function Rij({
         <div className="bt-meta">
           <span className="bt-tijd">{klok}</span>
           {!match && <span className="bt-niet">niet in collectie</span>}
+          {online && (
+            <a
+              className="bt-weg"
+              href={online.link}
+              target="_blank"
+              rel="noopener"
+              title="Beluister dit nummer op Deezer"
+            >
+              luister ↗
+            </a>
+          )}
           {match?.andereArtiest && (
             <span className="bt-niet" title={`Gevraagd: ${gevraagd}`}>
               andere artiest dan gevraagd
@@ -948,12 +967,19 @@ function Rij({
             {Math.round(match.bpm)}
             <small>bpm</small>
           </span>
+        ) : online?.bpm != null ? (
+          // Van Deezer, niet uit je eigen collectie: gedempt, met de bron erbij.
+          <span className="bt-bpm bt-bpm-online" title="Tempo volgens Deezer">
+            {Math.round(online.bpm)}
+            <small>bpm</small>
+          </span>
         ) : (
           <span className="bt-bpm bt-bpm-leeg" title="Niet in de collectie gevonden">
             ?<small>bpm</small>
           </span>
         )}
         {match?.toon && <span className="bt-toon">{match.toon}</span>}
+        {online && <span className="bt-bron">Deezer</span>}
       </div>
 
       <div className="bt-acties">

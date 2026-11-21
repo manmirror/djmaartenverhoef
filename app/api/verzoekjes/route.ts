@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 
+import { after } from "next/server";
 import { Resend } from "resend";
 
-import { kenmerk, naarMatch, vindInCollectie } from "@/app/verzoekjes/collectie";
+import { getypt, kenmerk, naarMatch, vindInCollectie } from "@/app/verzoekjes/collectie";
 import { vindInAgenda } from "@/app/verzoekjes/agenda";
+import { alOpgezocht, vulAanMetDeezer } from "@/app/verzoekjes/deezer";
 import { datumVoluit } from "@/app/verzoekjes/feesten";
 import { openstand } from "@/app/verzoekjes/schakelaar";
 import {
@@ -91,11 +93,20 @@ export async function POST(request: Request) {
     tijd: Date.now(),
   };
 
-  // "dancing queen" en "ABBA - Dancing Queen" zijn hetzelfde verzoekje.
+  // Niet in de collectie, maar al eens bij Deezer opgezocht: dan staat het er
+  // meteen bij, en herkennen we ook dubbele verzoekjes met een tikfout.
+  if (!verzoek.match) {
+    const eerder = await alOpgezocht(titel, artiest);
+    if (eerder !== undefined) verzoek.online = eerder;
+  }
+
+  // "dancing queen" en "ABBA - Dancing Queen" zijn hetzelfde verzoekje. Ook
+  // als het ene al bij Deezer is opgezocht en het andere nog niet.
   const dit = kenmerk(verzoek);
+  const ditGetypt = getypt(verzoek);
   const resultaat = await voegVerzoekToe(verzoek, (ander) => {
     if (verzoek.tijd - ander.tijd > DUBBEL_VENSTER_MS) return false;
-    return kenmerk(ander) === dit;
+    return kenmerk(ander) === dit || getypt(ander) === ditGetypt;
   });
 
   if (resultaat === "vol") {
@@ -106,6 +117,12 @@ export async function POST(request: Request) {
   // server; dan mailen we het verzoekje door zodat het niet verdwijnt.
   if (resultaat === "toegevoegd" && (!opslagActief() || process.env.VERZOEKJES_MAIL === "1")) {
     await mailDoor(verzoek, feest.naam);
+  }
+
+  // Niet in de collectie: na het antwoord bij Deezer opzoeken, zodat de gast
+  // er niet op wacht. De booth ziet het bij de volgende verversing.
+  if (resultaat === "toegevoegd" && !verzoek.match && verzoek.online === undefined) {
+    after(() => vulAanMetDeezer([verzoek]));
   }
 
   return Response.json({ ok: true, resultaat });

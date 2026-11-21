@@ -40,12 +40,14 @@ export async function GET(request: Request) {
       const sleutel = kenmerk(verzoek);
       let teller = tellers.get(sleutel);
       if (!teller) {
-        // Met een match het nummer zoals het in de collectie heet; dan staan
-        // "dancing qeen" en "Dancing Queen" als één regel in de lijst.
+        // Met een match het nummer zoals het in de collectie heet, anders zoals
+        // het online gevonden is; dan staan "dancing qeen" en "Dancing Queen"
+        // als één regel in de lijst.
+        const gevonden = verzoek.match ?? verzoek.online;
         teller = {
-          titel: verzoek.match?.titel ?? verzoek.titel,
-          artiest: verzoek.match?.artiest ?? verzoek.artiest,
-          bpm: verzoek.match?.bpm ?? null,
+          titel: gevonden?.titel ?? verzoek.titel,
+          artiest: gevonden?.artiest ?? verzoek.artiest,
+          bpm: gevonden?.bpm ?? null,
           aantal: 0,
           gedraaid: 0,
           feesten: 0,

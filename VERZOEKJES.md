@@ -259,10 +259,38 @@ schermen zoeken we het bijbehorende nummer op:
 - Vraagt iemand om een artiest die je niet hebt, maar heb je de titel wel van
   een ander, dan krijg je die met het label *andere artiest dan gevraagd* —
   "hey baby / dj otzi" geeft dan jouw Hey Baby van The Cooldown Café.
-- Niets gevonden: dan komt het binnen met `? bpm` en *niet in collectie*.
+- Niets gevonden: dan komt het binnen met *niet in collectie*, en zoeken we
+  het op bij Deezer (zie hieronder).
 
 In de booth staat het gevonden nummer groot, met wat de gast typte er klein
 onder als dat afwijkt. Wat de gast typte wordt altijd ongewijzigd bewaard.
+
+### Niet in je collectie: aanvulling van Deezer
+
+Staat een verzoekje niet in je collectie, dan zoekt de site het op bij Deezer.
+Dat gebeurt nadat de gast zijn bevestiging al heeft, dus niemand wacht erop;
+de booth ziet het bij de volgende verversing (binnen een paar seconden).
+
+- In de booth staan dan de juiste titel en artiest, met wat de gast typte
+  eronder. Het tempo staat er gedempt bij, met **DEEZER** eronder, zodat je
+  ziet dat het niet uit je eigen collectie komt. Via **luister ↗** open je het
+  nummer op Deezer.
+- **Op bpm** sorteert ook met het tempo van Deezer.
+- Wat Deezer terugstuurt moet door dezelfde strenge controle als je collectie:
+  elk woord moet kloppen. "shalow lady gaga" wordt Shallow van Lady Gaga, maar
+  bij twijfel komt er niets bij. Liever niets dan een verkeerd nummer.
+- Deezer kent niet altijd het tempo. Dan proberen we een andere uitgave van
+  hetzelfde nummer; lukt dat niet, dan blijft het `? bpm`.
+- Elke uitkomst wordt bewaard, dus hetzelfde verzoek wordt maar één keer
+  opgezocht. Vond Deezer niets, dan proberen we het na een week nog eens.
+- In de **jaarlijst** tellen verzoekjes die via Deezer gevonden zijn onder
+  hun juiste titel, zodat verschillende schrijfwijzes één regel worden.
+- Verzoekjes van vóór deze functie (bijvoorbeeld in het archief) worden
+  vanzelf aangevuld als je dat feest in de booth opent, een paar tegelijk.
+- Deezer is gratis en heeft geen sleutel nodig. Is Deezer even niet bereikbaar,
+  dan werkt alles gewoon door en probeert de site het een minuut later opnieuw.
+- Het is een aanvulling: met de hand koppelen gaat nog steeds alleen aan je
+  eigen collectie.
 
 > **Let op:** deze repository is openbaar. Je agenda (namen en datums) en je
 > collectie (titels, artiesten, bpm) zijn daarmee voor iedereen leesbaar via

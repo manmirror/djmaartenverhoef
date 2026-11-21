@@ -1,7 +1,10 @@
+import { after } from "next/server";
+
 import { codeAntwoord, controleerCode } from "@/app/verzoekjes/code";
 import { collectieAantal } from "@/app/verzoekjes/collectie";
 import { leesAgenda } from "@/app/verzoekjes/agenda";
 import { feestVoorBooth, naarInfo, venster, vindIn } from "@/app/verzoekjes/feesten";
+import { vulAanMetDeezer } from "@/app/verzoekjes/deezer";
 import { leesOudeVerzoekjesIn } from "@/app/verzoekjes/import";
 import { openstandVan } from "@/app/verzoekjes/schakelaar";
 import {
@@ -51,6 +54,11 @@ export async function GET(request: Request) {
 
   await leesOudeVerzoekjesIn([feest]);
   const tijden = venster(feest);
+  const verzoeken = await leesVerzoeken(feest.slug);
+
+  // Verzoekjes zonder match die nog niet online zijn opgezocht (ouder dan deze
+  // functie, of toen Deezer even niet bereikbaar was): een paar per verversing.
+  after(() => vulAanMetDeezer(verzoeken));
 
   return Response.json({
     feest: {
@@ -62,7 +70,7 @@ export async function GET(request: Request) {
       // de booth er niet toe doet.
       fase: nu < tijden.van ? "voor" : nu >= tijden.tot ? "na" : "tijdens",
     },
-    verzoeken: await leesVerzoeken(feest.slug),
+    verzoeken,
     agenda,
     opslag: opslagActief(),
     opslagInfo: opslagInfo(),

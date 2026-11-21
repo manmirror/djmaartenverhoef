@@ -18,6 +18,20 @@ export type Match = {
   handmatig?: boolean;
 };
 
+/**
+ * Een nummer dat niet in de collectie staat, maar wel online is gevonden (bij
+ * Deezer). Alleen om te laten zien wat de gast bedoelt en hoe snel het is.
+ */
+export type Online = {
+  titel: string;
+  artiest: string;
+  /** Volgens de bron; ontbreekt geregeld. */
+  bpm: number | null;
+  /** De pagina van het nummer bij de bron, om even te luisteren. */
+  link: string;
+  bron: "deezer";
+};
+
 /** Eén nummer uit de zoekfunctie in de booth. */
 export type Zoekresultaat = {
   /** Plek in de collectie; daarmee koppelt de booth het nummer. */
@@ -41,6 +55,11 @@ export type Verzoek = {
   van: string;
   /** Het nummer uit de collectie, of null als we het niet konden vinden. */
   match: Match | null;
+  /**
+   * Zonder match: wat er online over het nummer te vinden was. Ontbreekt zolang
+   * er nog niet is gezocht; null als er niets betrouwbaars gevonden is.
+   */
+  online?: Online | null;
   status: VerzoekStatus;
   /** Tijdstip van binnenkomst, in milliseconden sinds 1970. */
   tijd: number;
