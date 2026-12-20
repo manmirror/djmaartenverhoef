@@ -44,8 +44,12 @@ export async function POST(request: Request) {
   const email = tekst(body.email, 120);
   const plaats = tekst(body.plaats, 100);
   const opmerking = tekst(body.opmerking, 1500);
+  const voorkeur =
+    body.voorkeur === "telefoon" || body.voorkeur === "whatsapp" || body.voorkeur === "email"
+      ? body.voorkeur
+      : null;
 
-  if (!soort || !pakket || !voornaam || !achternaam || !telefoon || !email) {
+  if (!soort || !pakket || !voornaam || !achternaam || !telefoon || !email || !voorkeur) {
     return Response.json({ error: "incomplete" }, { status: 400 });
   }
   if ((telefoon.match(/\d/g) ?? []).length < 8) {
@@ -102,6 +106,7 @@ export async function POST(request: Request) {
     personenLabel: staffelLabel(prijzen.geluid, personen),
     plaats,
     opmerking,
+    voorkeur,
     voornaam,
     achternaam,
     telefoon,

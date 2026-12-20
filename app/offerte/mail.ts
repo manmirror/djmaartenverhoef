@@ -6,7 +6,7 @@ import { Resend } from "resend";
 import { siteContent } from "@/content/site";
 
 import type { Aanvraag } from "./opslag";
-import { aantalTekst, euro, totalen, urenTekst, duurUren, type Regel } from "./prijzen";
+import { VOORKEUR_LABEL, aantalTekst, euro, totalen, urenTekst, duurUren, type Regel } from "./prijzen";
 
 /** "5 x € 75,00 = € 375,00" */
 function regelTekst(r: Regel) {
@@ -82,6 +82,7 @@ export function meldNieuweAanvraag(a: Aanvraag, beheerUrl: string | null) {
     `Naam: ${a.voornaam} ${a.achternaam}`,
     `Telefoon: ${a.telefoon}`,
     `E-mail: ${a.email}`,
+    ...(a.voorkeur ? [`Op de hoogte houden via: ${VOORKEUR_LABEL[a.voorkeur]}`] : []),
     ...(a.opmerking ? ["", "Opmerking:", a.opmerking] : []),
     "",
     "Berekende offerte (excl. btw):",

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { Aanvraag, AanvraagStatus } from "@/app/offerte/opslag";
 import {
+  VOORKEUR_LABEL,
   aantalTekst,
   berekenOfferte,
   maakRegel,
@@ -276,6 +277,7 @@ function AanvraagDetail({
           <dd><a href={`tel:${aanvraag.telefoon.replace(/[^\d+]/g, "")}`}>{aanvraag.telefoon}</a></dd>
           <dt>E-mail</dt>
           <dd><a href={`mailto:${aanvraag.email}`}>{aanvraag.email}</a></dd>
+          {aanvraag.voorkeur && (<><dt>Contact via</dt><dd><strong>{VOORKEUR_LABEL[aanvraag.voorkeur]}</strong></dd></>)}
           <dt>Ontvangen</dt>
           <dd>{new Date(aanvraag.ontvangen).toLocaleString("nl-NL")}</dd>
           {aanvraag.verstuurd && (<><dt>Offerte verstuurd</dt><dd>{new Date(aanvraag.verstuurd).toLocaleString("nl-NL")}</dd></>)}

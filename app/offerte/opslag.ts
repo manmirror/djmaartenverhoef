@@ -9,6 +9,7 @@ import {
   type Keuzes,
   type Prijzen,
   type Regel,
+  type Voorkeur,
 } from "./prijzen";
 
 const PRIJZEN = "offerte:prijzen";
@@ -26,6 +27,8 @@ export type Aanvraag = {
   personenLabel: string;
   plaats: string;
   opmerking: string;
+  /** Hoe de klant op de hoogte gehouden wil worden. */
+  voorkeur?: Voorkeur | null;
   voornaam: string;
   achternaam: string;
   telefoon: string;

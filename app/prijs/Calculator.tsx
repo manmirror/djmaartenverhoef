@@ -10,7 +10,14 @@ import {
   type Pakket,
   type Soort,
   type Staffel,
+  type Voorkeur,
 } from "@/app/offerte/prijzen";
+
+const VOORKEUR_TEKST: Record<Voorkeur, string> = {
+  telefoon: "telefoon",
+  whatsapp: "WhatsApp",
+  email: "e-mail",
+};
 
 type Stap = "soort" | "pakket" | "tijd" | "personen" | "licht" | "gegevens";
 
@@ -29,6 +36,7 @@ const MELDINGEN: Record<string, string> = {
   email: "Dat e-mailadres lijkt niet te kloppen.",
   datum: "Kies de datum van je feest.",
   tijd: "Kies een begin- en eindtijd.",
+  voorkeur: "Kies hoe je op de hoogte gehouden wilt worden.",
   ratelimited: "Je hebt net al een aanvraag verstuurd. Probeer het over een kwartier nog eens.",
 };
 
@@ -74,6 +82,7 @@ export default function Calculator({ minimumUren, groepen, extraDienst, whatsapp
   const [eind, setEind] = useState("");
   const [personen, setPersonen] = useState<number | null>(null);
   const [licht, setLicht] = useState<Licht | null>(null);
+  const [voorkeur, setVoorkeur] = useState<Voorkeur | null>(null);
   const [gegevens, setGegevens] = useState({
     voornaam: "",
     achternaam: "",
@@ -155,6 +164,7 @@ export default function Calculator({ minimumUren, groepen, extraDienst, whatsapp
       if (!gegevens.voornaam.trim() || !gegevens.achternaam.trim()) return "Vul je voor- en achternaam in.";
       if ((gegevens.telefoon.match(/\d/g) ?? []).length < 8) return MELDINGEN.phone;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(gegevens.email.trim())) return MELDINGEN.email;
+      if (!voorkeur) return MELDINGEN.voorkeur;
     }
     return "";
   }
@@ -185,7 +195,7 @@ export default function Calculator({ minimumUren, groepen, extraDienst, whatsapp
       const antwoord = await fetch("/api/offerte", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...keuzes, datum, ...gegevens }),
+        body: JSON.stringify({ ...keuzes, datum, voorkeur, ...gegevens }),
       });
       const data = await antwoord.json().catch(() => ({}));
       if (antwoord.ok && data.ok) {
@@ -219,6 +229,7 @@ export default function Calculator({ minimumUren, groepen, extraDienst, whatsapp
           Je aanvraag{klaar ? ` (${klaar})` : ""} is binnen. Maarten kijkt of hij op{" "}
           {datum && new Date(`${datum}T12:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}{" "}
           vrij is en stuurt je de offerte per mail naar <strong>{gegevens.email}</strong>.
+          {voorkeur && voorkeur !== "email" && <> Verder houdt hij je op de hoogte via {VOORKEUR_TEKST[voorkeur]}.</>}
         </p>
         <p>
           Haast? <a href={whatsappHref} target="_blank" rel="noopener">App Maarten direct<span className="mf-sr"> (opent WhatsApp)</span></a>.
@@ -333,6 +344,16 @@ export default function Calculator({ minimumUren, groepen, extraDienst, whatsapp
                 <label htmlFor="calc-opmerking">Nog iets wat Maarten moet weten?</label>
                 <textarea id="calc-opmerking" rows={3} {...veld("opmerking")} />
               </div>
+              <fieldset className="mf-calc-voorkeur">
+                <legend>
+                  Hoe wil je op de hoogte gehouden worden? <span aria-hidden="true">*</span>
+                </legend>
+                <div className="mf-choices mf-choices-drie">
+                  <Keuze naam="voorkeur" waarde="telefoon" gekozen={voorkeur} kies={setVoorkeur} titel="Telefoon" />
+                  <Keuze naam="voorkeur" waarde="whatsapp" gekozen={voorkeur} kies={setVoorkeur} titel="WhatsApp" />
+                  <Keuze naam="voorkeur" waarde="email" gekozen={voorkeur} kies={setVoorkeur} titel="E-mail" />
+                </div>
+              </fieldset>
               <div className="mf-honeypot" aria-hidden="true">
                 <label htmlFor="calc-website">Website</label>
                 <input id="calc-website" tabIndex={-1} autoComplete="off" {...veld("website")} />

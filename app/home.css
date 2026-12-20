@@ -2294,3 +2294,29 @@ html:has(.mf) body {
   margin-top: 0.55em;
   background: var(--mf-raspberry);
 }
+
+/* Contactvoorkeur onderaan het offerteformulier */
+.mf-calc-voorkeur {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.mf-calc-voorkeur legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.mf-calc-voorkeur .mf-choice {
+  align-items: center;
+  min-height: 56px;
+  padding: 14px 18px;
+}
+@media (min-width: 600px) {
+  .mf-calc-voorkeur .mf-choices-drie {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

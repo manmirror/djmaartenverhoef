@@ -240,3 +240,12 @@ export function totalen(invoer: Regel[], btwPercentage: number) {
 export function euro(bedrag: number): string {
   return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(bedrag);
 }
+
+/** Hoe de klant op de hoogte gehouden wil worden. */
+export type Voorkeur = "telefoon" | "whatsapp" | "email";
+
+export const VOORKEUR_LABEL: Record<Voorkeur, string> = {
+  telefoon: "Telefoon",
+  whatsapp: "WhatsApp",
+  email: "E-mail",
+};
