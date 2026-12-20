@@ -163,7 +163,7 @@ export const seo = {
       id: "muziek",
       question: "Wat voor muziek draai je?",
       answer:
-        "Electro, dance, pop, R&B, disco, Nederlandstalig en classics, vloeiend door elkaar gemengd. Ik kies wat bij jouw gasten past, zodat elke generatie op de dansvloer staat.",
+        "Ik draai eclectisch en het liefst alles door elkaar. Van Top 40, dance, pop en R&B tot disco, Nederlandstalige hits en tijdloze classics. Ik combineer verschillende muziekstijlen en generaties, afgestemd op jouw publiek. Voor ieder wat wils! Benieuwd naar mijn draaistijl? Beluister mijn DJ-sets en ontdek het zelf.",
     },
     {
       id: "verzoekjes",
