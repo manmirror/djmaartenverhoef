@@ -16,17 +16,39 @@ Open [http://localhost:3000](http://localhost:3000) om de site te bekijken.
 - `content/site.ts` — **alle teksten, afbeeldingen en muziek van de site in één bestand.** Hier pas je dingen aan.
 - `public/images/` — map voor afbeeldingen; verwijs ernaar vanuit `content/site.ts` als `/images/bestandsnaam.jpg`
 - `public/music/` — map voor muziekbestanden; verwijs ernaar vanuit `content/site.ts` als `/music/bestandsnaam.mp3`
-- `app/page.tsx` — de volledige pagina (hero, over, chat, media, muziek, contact, footer), leest alles uit `content/site.ts`
-- `app/layout.tsx` — root layout en metadata
-- `app/globals.css` — alle styling, 1-op-1 overgenomen uit het originele prototype
-- `app/Effects.tsx` — client component voor de waveform-animatie en scroll-reveal effecten (voorheen inline `<script>`)
+- `public/brand/` — de Nightshift 1.0-logo's (SVG): horizontaal, hoofdlogo licht/donker, monochroom, met slogan en het MV-monogram
+- `app/page.tsx` — de volledige homepage (hero, stappen, over, uitspraak, stijlen, muziek, contact, footer), leest alles uit `content/site.ts`
+- `app/home.css` — de Midnight Fever-stijl van de homepage (kleuren, typografie, layout); bovenin staan de merkkleuren en contrastregels
+- `app/globals.css` — basisstijl en de stijl van de verzoekjespagina's
+- `app/layout.tsx` — root layout, lettertypes (Barlow Condensed + Manrope) en metadata
+- `app/SiteNav.tsx`, `app/StickyCta.tsx`, `app/StyleOrbit.tsx`, `app/Effects.tsx` — menu, vaste boekingsknop op mobiel, de draaiende muziekstijlen en de rustige scroll-animaties
+- `app/icon.svg`, `app/apple-icon.png`, `app/favicon.ico` — favicon op basis van het MV-monogram
+
+## Huisstijl: Midnight Fever
+
+De site volgt het brandbook *DJ Maarten Verhoef — Midnight Fever 2.0* (logo Nightshift 1.0):
+
+- **Kleuren:** Midnight Black `#171717`, Warm Ivory `#F3E9DA`, Raspberry `#BB234D`, Amber Glow `#F6A34B`. Amber is alleen voor de hoofdknop ("Check mijn beschikbaarheid") en kleine accenten. Raspberry nooit als tekst op zwart (te weinig contrast).
+- **Letters:** Barlow Condensed Bold voor koppen, Manrope voor tekst, menu en knoppen.
+- **Logo:** altijd het bestand uit `public/brand/`, nooit overtypen. De SVG's zijn uit de vectoren van het brandbook-PDF gehaald; heb je het officiële Nightshift-logopakket, vervang ze dan door die bestanden (zelfde bestandsnamen).
+- **Hero-foto:** `maarten-booth-midnight.jpg` is `maarten-booth.jpg` met een kleurcorrectie: het paarse licht is naar warm raspberry verschoven, huidtinten zijn niet aangepast.
+
+### Gewenste extra foto's
+
+Er zijn nu twee echte foto's. Voor de drie beeldcategorieën uit het brandbook zijn deze nog welkom (eigen foto's, met toestemming van wie erop staat):
+
+1. **Het publiek** — mensen die dansen en lachen op een verjaardag of jubileum (liggend, minimaal 2000 px breed).
+2. **De details** — handen op de mixer, apparatuur, licht (liggend of vierkant).
+3. **De DJ in actie met publiek** — Maarten achter de booth met de zaal in beeld.
+
+Zet ze in `public/images/`; dan kunnen ze in de hero, bij de stappen of bij de muziek een plek krijgen.
 
 ## Content aanpassen
 
 Open `content/site.ts`:
 
 - **Teksten**: pas de tekst tussen aanhalingstekens aan (koppen, tagline, contactinfo, WhatsApp-bericht, enz.).
-- **Afbeeldingen**: zet het bestand in `public/images/`, en zet het pad bij het juiste veld (bv. `aboutPhoto: "/images/optreden.jpg"`, of bij een item in `mediaItems`). Laat op `null` staan voor de kleurverloop-placeholder.
+- **Afbeeldingen**: zet het bestand in `public/images/`, en zet het pad bij het juiste veld (bv. `aboutPhoto: "/images/optreden.jpg"`, of bij een item in `mediaItems`). Laat op `null` staan om de foto weg te laten.
 - **Muziek**: zet het bestand in `public/music/` en vul `audioFile` in bij de track (bv. `"/music/zomerset-2026.mp3"`) voor een echte afspeelbalk, of vul `externalUrl` in voor een link naar SoundCloud/Spotify.
 
 Na het opslaan van `content/site.ts` (en het pushen naar GitHub, als de site op Vercel staat) verschijnt de wijziging automatisch live.

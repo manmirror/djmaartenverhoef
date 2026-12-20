@@ -2,10 +2,16 @@ import Image from "next/image";
 
 import CallbackForm from "./CallbackForm";
 import ChatCard from "./ChatCard";
+import Corner from "./Corner";
 import Effects from "./Effects";
-import Wordmark from "./Wordmark";
+import SiteNav from "./SiteNav";
+import StickyCta from "./StickyCta";
+import StyleOrbit from "./StyleOrbit";
+import WhatsAppIcon from "./WhatsAppIcon";
 import { buildEmbed } from "./embeds";
 import { siteContent } from "@/content/site";
+
+import "./home.css";
 
 const SOCIAL_ICONS: Record<string, string> = {
   instagram:
@@ -18,6 +24,28 @@ const SOCIAL_ICONS: Record<string, string> = {
     "M16.5 2h-3v13.2a2.7 2.7 0 1 1-2.7-2.7c.28 0 .55.04.8.12V9.5a6 6 0 1 0 5 5.91V9.06a7.3 7.3 0 0 0 4 1.2V7.2a4.3 4.3 0 0 1-4.1-4.2V2Z",
 };
 
+// 31621211313 → "06 21 21 13 13", zodat bezoekers het nummer ook kunnen lezen.
+function formatPhone(international: string) {
+  const local = international.startsWith("31") ? `0${international.slice(2)}` : international;
+  return [local.slice(0, 2), ...(local.slice(2).match(/.{1,2}/g) ?? [])].join(" ");
+}
+
+// De naam van de dienst achter een muzieklink, voor de uitwijklink.
+function serviceName(url: string) {
+  if (/spotify\.com/i.test(url)) return "Spotify";
+  if (/soundcloud\.com/i.test(url)) return "SoundCloud";
+  return "de website";
+}
+
+function PlayIcon() {
+  return (
+    <svg className="mf-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M10 8.2v7.6l6-3.8-6-3.8Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const settings = siteContent;
   const visibleSocials = settings.footerSocials.filter((social) => social.href);
@@ -26,378 +54,453 @@ export default function Home() {
   const whatsappWithText = `${whatsappBase}?text=${encodeURIComponent(
     settings.whatsappMessage
   )}`;
+  const phoneDisplay = formatPhone(settings.whatsappNumber);
 
   // Alleen ingevulde reviews tonen — geen lege of verzonnen quotes op de site.
   const filledReviews = settings.reviews.filter((review) => review.quote.trim());
 
+  const navLinks = [
+    { label: "Home", href: "#home" },
+    { label: "Over", href: "#over" },
+    ...(settings.toonMedia ? [{ label: "Media", href: "#media" }] : []),
+    { label: "Muziek", href: "#muziek" },
+    { label: "Contact", href: "#contact" },
+  ];
+
+  // De over-tekst: een alinea die eindigt op ":" is de kop boven de lijst
+  // met locaties ("Vaste gast op onder meer:").
+  const aboutParagraphs = settings.aboutText.split("\n").filter(Boolean);
+  const venuesIntro = aboutParagraphs.find((p) => p.trim().endsWith(":"));
+  const aboutBody = aboutParagraphs.filter((p) => p !== venuesIntro);
+
+  // De uitspraak per zin op een eigen regel.
+  const statementLines = settings.statementText.match(/[^.!?]+[.!?]+/g) ?? [
+    settings.statementText,
+  ];
+
+  const primaryCta = (extraClass = "") => (
+    <a
+      className={`mf-btn mf-btn-primary${extraClass ? ` ${extraClass}` : ""}`}
+      href={whatsappWithText}
+      target="_blank"
+      rel="noopener"
+    >
+      <WhatsAppIcon className="mf-btn-icon" />
+      {settings.primaryCtaLabel}
+      <span className="mf-sr">(opent WhatsApp)</span>
+    </a>
+  );
+
   return (
-    <>
-      <header>
-        <nav className="wrap">
-          <div className="logo">
-            DJ <span>MAARTEN</span> VERHOEF
-          </div>
-          <div className="navlinks">
-            <a href="#home">Home</a>
-            <a href="#over">Over</a>
-            {settings.toonMedia && <a href="#media">Media</a>}
-            <a href="#muziek">Muziek</a>
-            <a href="#contact">Contact</a>
-          </div>
-          <a href={whatsappBase} target="_blank" rel="noopener" className="navcta">
-            WhatsApp
+    <div className="mf">
+      <a className="mf-skip" href="#inhoud">
+        Direct naar de inhoud
+      </a>
+
+      <header className="mf-header">
+        <div className="mf-wrap mf-header-inner">
+          <a className="mf-logo" href="#home">
+            <Image
+              src="/brand/logo-horizontaal-donker.svg"
+              alt="DJ Maarten Verhoef — naar boven"
+              width={222}
+              height={34}
+              unoptimized
+              loading="eager"
+            />
           </a>
-        </nav>
+          <SiteNav
+            links={navLinks}
+            ctaLabel={settings.primaryCtaLabel}
+            ctaHref={whatsappWithText}
+          />
+        </div>
       </header>
 
-      <section className="hero" id="home">
-        <div className="blob b1" />
-        <div className="blob b2" />
-        <div className="blob b3" />
-        <div className="wrap hero-content">
-          <div className="eyebrow">{settings.eyebrow}</div>
-          <h1
-            className="wordmark"
-            aria-label={`${settings.heroTitleLine1} ${settings.heroTitleLine2}`}
-          >
-            {/* Breed scherm: één regel die precies de breedte vult. */}
-            <Wordmark
-              className="wordmark-wide"
-              gradientId="hero-wordmark"
-              lines={[`${settings.heroTitleLine1} ${settings.heroTitleLine2}`]}
-            />
-            {/* Smal scherm: twee regels, zodat de naam groot leesbaar blijft. */}
-            <Wordmark
-              className="wordmark-stack"
-              gradientId="hero-wordmark-stacked"
-              lines={[settings.heroTitleLine1, settings.heroTitleLine2]}
-            />
-          </h1>
+      <main id="inhoud">
+        {/* HERO */}
+        <section className="mf-hero" id="home" aria-labelledby="hero-title">
+          <div className="mf-hero-grid">
+            <div className="mf-hero-copy">
+              <p className="mf-eyebrow">{settings.eyebrow}</p>
+              <h1 id="hero-title" className="mf-hero-title">
+                <span className="mf-hero-name">{settings.heroName}</span>
+                <span className="mf-hero-slogan">{settings.heroTitle}</span>
+              </h1>
+              <p className="mf-hero-lead">{settings.tagline}</p>
 
-          <div className="hero-panel">
-            <div className="hero-labels">
-              {settings.heroLabels.map((label) => (
-                <span key={label}>{label}</span>
-              ))}
-            </div>
-            <div
-              className={settings.heroImage ? "hero-photo met-foto" : "hero-photo"}
-            >
-              {settings.heroImage && (
-                <Image
-                  src={settings.heroImage}
-                  alt={settings.heroImageAlt}
-                  fill
-                  sizes="(max-width: 1120px) 100vw, 1072px"
-                  // Bovenaan de pagina, dus meteen laden in plaats van pas als
-                  // je ernaartoe scrolt.
-                  loading="eager"
-                  fetchPriority="high"
-                  className="hero-photo-img"
-                  style={{ objectPosition: settings.heroImageFocus }}
-                />
-              )}
-              <div className="hero-overlay">
-                <div className="hero-overlay-eyebrow">
-                  {settings.heroOverlayEyebrow}
-                </div>
-                <div className="hero-overlay-title">
-                  {settings.heroOverlayTitle}
-                </div>
+              <div className="mf-hero-events">
+                <span className="mf-hero-events-intro">{settings.heroLabelsIntro}</span>
+                <ul>
+                  {settings.heroLabels.map((label) => (
+                    <li key={label}>{label}</li>
+                  ))}
+                </ul>
               </div>
-              <a
-                className="hero-card"
-                href={whatsappWithText}
-                target="_blank"
-                rel="noopener"
-              >
-                <span className="hero-card-avatar">
-                  {settings.chatAvatarMeInitial}
-                </span>
-                <span>
-                  <span className="hero-card-name">{settings.heroCardName}</span>
-                  <span className="hero-card-text">{settings.heroCardText}</span>
-                </span>
-              </a>
-            </div>
-          </div>
 
-          <p className="tagline">{settings.tagline}</p>
-        </div>
-      </section>
-
-      <section className="sequence">
-        <div className="wrap">
-          <div className="seq-head">{settings.sequenceHeading}</div>
-          <div className="seq-grid">
-            {settings.steps.map((step, i) => (
-              <div
-                className="step"
-                key={step.number}
-                style={{
-                  ["--stepcolor" as string]: step.color,
-                  ["--stepdelay" as string]: `${0.05 + i * 0.13}s`,
-                }}
-              >
-                <div className="step-num">{step.number}</div>
-                <div className="step-line">{step.line}</div>
-                <p className="step-text">{step.text}</p>
+              <div className="mf-hero-actions" data-hero-cta>
+                {primaryCta("mf-btn-lg")}
+                <a className="mf-btn mf-btn-outline mf-btn-lg" href="#muziek">
+                  <PlayIcon />
+                  {settings.musicCtaLabel}
+                </a>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              <p className="mf-hero-reassure">{settings.heroCardText}</p>
 
-      <section className="over" id="over">
-        <div className="wrap over-grid">
-          <div className="over-photo">
-            {settings.aboutPhoto ? (
-              <Image
-                src={settings.aboutPhoto}
-                alt={settings.aboutPhotoAlt}
-                fill
-                // Naast de tekst ongeveer de helft van de 1120px brede kolom;
-                // op een telefoon de volle breedte.
-                sizes="(max-width: 860px) 100vw, 540px"
-                className="over-photo-img"
-                style={{ objectPosition: settings.aboutPhotoFocus }}
-              />
-            ) : (
-              "Foto van Maarten tijdens een optreden"
-            )}
-          </div>
-          <div>
-            <h2>{settings.aboutHeading}</h2>
-            {settings.aboutText
-              .split("\n")
-              .filter(Boolean)
-              .map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
-              ))}
-            <div className="venues">
-              {settings.venues.map((venue) => (
-                <span className="venue-tag" key={venue}>
-                  {venue}
-                </span>
-              ))}
+              <Corner className="mf-hero-corner is-top" />
+              <Corner variant="bottom" className="mf-hero-corner is-bottom" />
             </div>
+
+            <figure className="mf-hero-media">
+              <div className="mf-hero-photo">
+                {settings.heroImage && (
+                  <Image
+                    src={settings.heroImage}
+                    alt={settings.heroImageAlt}
+                    fill
+                    sizes="(max-width: 1023px) 100vw, 56vw"
+                    // Bovenaan de pagina, dus meteen laden in plaats van pas als
+                    // je ernaartoe scrolt.
+                    loading="eager"
+                    fetchPriority="high"
+                    style={{ objectPosition: settings.heroImageFocus }}
+                  />
+                )}
+              </div>
+              <figcaption className="mf-hero-caption">
+                <span>{settings.heroOverlayEyebrow}</span>
+                <strong>{settings.heroOverlayTitle}</strong>
+              </figcaption>
+            </figure>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="statement">
-        <div className="wrap statement-grid">
-          <div className="statement-eyebrow">— {settings.statementEyebrow}</div>
-          <p className="statement-text">{settings.statementText}</p>
-        </div>
-      </section>
-
-      <section className="chatsection">
-        <div className="wrap chat-grid">
-          <div className="orbitcard">
-            <div className="orbit">
-              {settings.orbitStyles.map((style, i) => {
-                const angle = (360 / settings.orbitStyles.length) * i;
+        {/* STAPPEN */}
+        <section className="mf-process mf-light" aria-labelledby="process-title">
+          <div className="mf-wrap mf-process-grid">
+            <div className="mf-process-head" data-reveal>
+              <p className="mf-eyebrow">In vier stappen</p>
+              <h2 id="process-title" className="mf-h2">
+                {settings.sequenceHeading}
+              </h2>
+              <Corner variant="bottom" className="mf-process-corner" />
+            </div>
+            <ol className="mf-steps">
+              {settings.steps.map((step) => {
+                const [num, label] = step.number.split(/\s+—\s+/);
                 return (
-                  <span
-                    key={style}
-                    className="orbit-item"
-                    style={{ ["--angle" as string]: `${angle}deg` }}
-                  >
-                    <span className="orbit-chip">{style}</span>
-                  </span>
+                  <li className="mf-step" key={step.number} data-reveal>
+                    <span className="mf-step-num" aria-hidden="true">
+                      {num}
+                    </span>
+                    <div className="mf-step-body">
+                      <p className="mf-step-label">
+                        <span className="mf-sr">Stap {num}: </span>
+                        {label}
+                      </p>
+                      <h3 className="mf-step-title">{step.line}</h3>
+                      <p>{step.text}</p>
+                    </div>
+                  </li>
                 );
               })}
-            </div>
-            <h2 className="orbit-heading">{settings.chatHeading}</h2>
+            </ol>
           </div>
+        </section>
 
-          <div className="chat-column">
-            <ChatCard
-              label={settings.chatCardLabel}
-              messages={settings.chatMessages}
-              avatarThem={settings.chatAvatarThem}
-              avatarMe={settings.chatAvatarMe}
-              avatarMeInitial={settings.chatAvatarMeInitial}
-            />
-            <div className="reachcard">
-              <div className="reachcard-copy">
-                <h3>{settings.reachHeading}</h3>
-                <p>{settings.chatText}</p>
+        {/* OVER */}
+        <section className="mf-about" id="over" aria-labelledby="about-title">
+          <div className="mf-wrap mf-about-grid">
+            <figure className="mf-about-media" data-reveal>
+              <div className="mf-about-photo">
+                {settings.aboutPhoto && (
+                  <Image
+                    src={settings.aboutPhoto}
+                    alt={settings.aboutPhotoAlt}
+                    fill
+                    sizes="(max-width: 899px) 100vw, 46vw"
+                    style={{ objectPosition: settings.aboutPhotoFocus }}
+                  />
+                )}
               </div>
-              <a
-                className="reachcard-btn"
-                href={whatsappWithText}
-                target="_blank"
-                rel="noopener"
-              >
-                {settings.reachButtonLabel}
-              </a>
-              <div className="reachcard-phone" aria-hidden="true">
-                <span className="reachcard-phone-bubble" />
-                <span className="reachcard-phone-bubble alt" />
-                <span className="reachcard-phone-bubble" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+              <p className="mf-about-since" aria-hidden="true">
+                <span>Sinds</span>
+                <strong>1994</strong>
+              </p>
+              <Corner variant="bottom" className="mf-about-corner" />
+            </figure>
 
-      {filledReviews.length > 0 && (
-        <section className="reviews">
-          <div className="wrap reviews-grid">
-            <div className="reviews-head">
-              <div className="reviews-eyebrow">— {settings.reviewsEyebrow}</div>
-              <h2>{settings.reviewsHeading}</h2>
-            </div>
-            <div className="review-list">
-              {filledReviews.map((review, i) => (
-                <figure
-                  className="review-card"
-                  key={i}
-                  style={
-                    review.image
-                      ? {
-                          backgroundImage: `linear-gradient(180deg, rgba(12,10,18,.25), rgba(12,10,18,.92)), url(${review.image})`,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                        }
-                      : undefined
-                  }
-                >
-                  <div className="review-stars" aria-label={`${review.stars} van 5 sterren`}>
-                    {"★".repeat(Math.max(1, Math.min(5, review.stars)))}
-                  </div>
-                  <blockquote>“{review.quote}”</blockquote>
-                  <figcaption>
-                    <span className="review-name">{review.name}</span>
-                    {review.role && <span className="review-role">{review.role}</span>}
-                  </figcaption>
-                </figure>
+            <div className="mf-about-copy" data-reveal>
+              <p className="mf-eyebrow">Over Maarten</p>
+              <h2 id="about-title" className="mf-h2">
+                {settings.aboutHeading}
+              </h2>
+              {aboutBody.map((paragraph, i) => (
+                <p className="mf-about-text" key={i}>
+                  {paragraph}
+                </p>
               ))}
-              {settings.googleReview.rating && (
+
+              {settings.venues.length > 0 && (
+                <div className="mf-venues">
+                  {venuesIntro && <h3 className="mf-venues-head">{venuesIntro}</h3>}
+                  <ul>
+                    {settings.venues.map((venue) => (
+                      <li key={venue}>{venue}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="mf-about-cta">{primaryCta()}</div>
+            </div>
+          </div>
+        </section>
+
+        {/* UITSPRAAK */}
+        <section className="mf-quote" aria-labelledby="quote-label">
+          <div className="mf-wrap">
+            <figure className="mf-quote-inner" data-reveal>
+              <p className="mf-eyebrow" id="quote-label">
+                {settings.statementEyebrow}
+              </p>
+              <blockquote className="mf-quote-text">
+                <p>
+                  {statementLines.map((line, i) => (
+                    <span key={i} style={{ ["--i" as string]: i }}>
+                      {line.trim()}{" "}
+                    </span>
+                  ))}
+                </p>
+              </blockquote>
+            </figure>
+          </div>
+        </section>
+
+        {/* STIJLEN + APPJE */}
+        <section className="mf-styles" aria-labelledby="styles-title">
+          <div className="mf-wrap mf-styles-grid">
+            <StyleOrbit
+              eyebrow="Muziekstijlen"
+              heading={settings.chatHeading}
+              headingId="styles-title"
+              styles={settings.orbitStyles}
+            />
+
+            <div className="mf-reach">
+              <ChatCard
+                label={settings.chatCardLabel}
+                messages={settings.chatMessages}
+                avatarThem={settings.chatAvatarThem}
+                avatarMe={settings.chatAvatarMe}
+                avatarMeInitial={settings.chatAvatarMeInitial}
+              />
+              <div className="mf-reach-copy" data-reveal>
+                <h3 className="mf-h3">{settings.reachHeading}</h3>
+                <p>{settings.chatText}</p>
                 <a
-                  className="google-card"
-                  href={settings.googleReview.url || undefined}
-                  target={settings.googleReview.url ? "_blank" : undefined}
+                  className="mf-btn mf-btn-primary"
+                  href={whatsappWithText}
+                  target="_blank"
                   rel="noopener"
                 >
-                  <span className="google-rating">{settings.googleReview.rating}</span>
-                  <span className="google-label">{settings.googleReview.label}</span>
+                  <WhatsAppIcon className="mf-btn-icon" />
+                  {settings.reachButtonLabel}
+                  <span className="mf-sr">(opent WhatsApp)</span>
                 </a>
-              )}
+              </div>
             </div>
           </div>
         </section>
-      )}
 
-      {settings.toonMedia && (
-        <section className="media" id="media">
-          <div className="wrap">
-            <div className="sec-head">
-              <h2>{settings.mediaHeading}</h2>
-              <p>{settings.mediaSubtext}</p>
-            </div>
-            <div className="media-grid">
-              {settings.mediaItems.map((item, i) => {
-                const background = item.image
-                  ? `url(${item.image}) center / cover`
-                  : `linear-gradient(160deg, ${item.gradientFrom}, ${item.gradientTo})`;
-                return (
-                  <div
-                    key={i}
-                    className={`media-item${item.tall ? " tall" : ""}`}
-                    style={{ background }}
+        {/* REVIEWS — alleen als er échte reviews zijn ingevuld */}
+        {filledReviews.length > 0 && (
+          <section className="mf-reviews mf-light" aria-labelledby="reviews-title">
+            <div className="mf-wrap">
+              <p className="mf-eyebrow">{settings.reviewsEyebrow}</p>
+              <h2 id="reviews-title" className="mf-h2">
+                {settings.reviewsHeading}
+              </h2>
+              <div className="mf-review-list">
+                {filledReviews.map((review, i) => (
+                  <figure className="mf-review" key={i} data-reveal>
+                    <p
+                      className="mf-review-stars"
+                      aria-label={`${review.stars} van 5 sterren`}
+                    >
+                      {"★".repeat(Math.max(1, Math.min(5, review.stars)))}
+                    </p>
+                    <blockquote>
+                      <p>“{review.quote}”</p>
+                    </blockquote>
+                    <figcaption>
+                      <strong>{review.name}</strong>
+                      {review.role && <span>{review.role}</span>}
+                    </figcaption>
+                  </figure>
+                ))}
+                {settings.googleReview.rating && (
+                  <a
+                    className="mf-review-google"
+                    href={settings.googleReview.url || undefined}
+                    target={settings.googleReview.url ? "_blank" : undefined}
+                    rel="noopener"
                   >
-                    {item.label}
-                  </div>
+                    <strong>{settings.googleReview.rating}</strong>
+                    <span>{settings.googleReview.label}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* MEDIA — staat uit zolang toonMedia op false staat */}
+        {settings.toonMedia && (
+          <section className="mf-media" id="media" aria-labelledby="media-title">
+            <div className="mf-wrap">
+              <h2 id="media-title" className="mf-h2">
+                {settings.mediaHeading}
+              </h2>
+              <p className="mf-section-intro">{settings.mediaSubtext}</p>
+              <ul className="mf-media-grid">
+                {settings.mediaItems.map((item, i) => (
+                  <li key={i} className={`mf-media-item${item.tall ? " is-tall" : ""}`}>
+                    {item.image && (
+                      <Image
+                        src={item.image}
+                        alt={item.label}
+                        fill
+                        sizes="(max-width: 767px) 50vw, 33vw"
+                      />
+                    )}
+                    <span>{item.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {/* MUZIEK */}
+        <section className="mf-music mf-light" id="muziek" aria-labelledby="music-title">
+          <div className="mf-wrap mf-music-grid">
+            <div className="mf-music-head" data-reveal>
+              <div className="mf-eq" aria-hidden="true">
+                {Array.from({ length: 7 }, (_, i) => (
+                  <span key={i} style={{ ["--i" as string]: i }} />
+                ))}
+              </div>
+              <h2 id="music-title" className="mf-h2">
+                {settings.musicHeading}
+              </h2>
+              <p className="mf-section-intro">{settings.musicSubtext}</p>
+            </div>
+
+            <div className="mf-tracks">
+              {settings.tracks.map((track, i) => {
+                const embed = buildEmbed(track.embedUrl);
+                const listenUrl = track.externalUrl || track.embedUrl;
+                return (
+                  <article className="mf-track" key={i} data-reveal>
+                    <p className="mf-track-kicker">Nu te beluisteren</p>
+                    <h3 className="mf-track-title">{track.title}</h3>
+                    {embed ? (
+                      <div className="mf-track-player">
+                        <iframe
+                          src={embed.src}
+                          height={embed.height}
+                          title={`${track.title} — ${embed.title}`}
+                          loading="lazy"
+                          allow="autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture"
+                        />
+                      </div>
+                    ) : track.audioFile ? (
+                      <audio className="mf-track-audio" controls preload="none" src={track.audioFile} />
+                    ) : null}
+                    {listenUrl && (
+                      <p className="mf-track-fallback">
+                        {embed ? "Speelt de speler niet af? " : ""}
+                        <a href={listenUrl} target="_blank" rel="noopener">
+                          Beluister op {serviceName(listenUrl)}
+                          <span aria-hidden="true"> →</span>
+                        </a>
+                      </p>
+                    )}
+                  </article>
                 );
               })}
             </div>
           </div>
         </section>
-      )}
 
-      <section className="muziek" id="muziek">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2>{settings.musicHeading}</h2>
-            <p>{settings.musicSubtext}</p>
+        {/* CONTACT */}
+        <section
+          className="mf-contact"
+          id="contact"
+          aria-labelledby="contact-title"
+          data-hide-sticky
+        >
+          <div className="mf-wrap mf-contact-grid">
+            <div className="mf-contact-copy" data-reveal>
+              <Corner className="mf-contact-corner" />
+              <h2 id="contact-title" className="mf-contact-title">
+                {settings.contactHeading}
+              </h2>
+              <p className="mf-contact-text">{settings.contactText}</p>
+              <div className="mf-contact-actions">{primaryCta("mf-btn-lg")}</div>
+            </div>
+
+            <dl className="mf-contact-details" data-reveal>
+              <div>
+                <dt>WhatsApp of bellen</dt>
+                <dd>
+                  <a href={`tel:+${settings.whatsappNumber}`}>{phoneDisplay}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>E-mail</dt>
+                <dd>
+                  <a href={`mailto:${settings.email}`}>{settings.email}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Regio</dt>
+                <dd>Uithoorn en omgeving</dd>
+              </div>
+            </dl>
           </div>
-          <div className="player-grid">
-            {settings.tracks.map((track, i) => {
-              const embed = buildEmbed(track.embedUrl);
-              return (
-                <div className="player" key={i}>
-                  <div className="player-top">
-                    <span className="dot" style={{ background: track.dotColor || "var(--pink)" }} />
-                    <span className="player-title">{track.title}</span>
-                  </div>
-                  {embed ? (
-                    <iframe
-                      className="player-embed"
-                      src={embed.src}
-                      height={embed.height}
-                      title={`${track.title} — ${embed.title}`}
-                      loading="lazy"
-                      allow="autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture"
-                    />
-                  ) : (
-                    <>
-                      <div className="waveform" />
-                      {track.audioFile ? (
-                        <audio className="player-audio" controls src={track.audioFile} />
-                      ) : track.externalUrl ? (
-                        <a
-                          className="player-link"
-                          href={track.externalUrl}
-                          target="_blank"
-                          rel="noopener"
-                        >
-                          Beluister deze track →
-                        </a>
-                      ) : null}
-                    </>
-                  )}
-                </div>
-              );
-            })}
+        </section>
+      </main>
+
+      <footer className="mf-footer">
+        <div className="mf-wrap mf-footer-grid">
+          <div className="mf-footer-brand">
+            <Image
+              src="/brand/logo-hoofd-donker.svg"
+              alt="DJ Maarten Verhoef"
+              width={309}
+              height={140}
+              unoptimized
+            />
           </div>
-        </div>
-      </section>
 
-      <section className="contact" id="contact">
-        <div className="wrap contact-grid">
-          <h2>{settings.contactHeading}</h2>
-          <p>{settings.contactText}</p>
-          <a className="wa-btn" href={whatsappWithText} target="_blank" rel="noopener">
-            <svg className="wa-icon" viewBox="0 0 32 32" fill="currentColor">
-              <path d="M16.02 3C9.4 3 4 8.36 4 15.02c0 2.35.64 4.55 1.86 6.48L4 29l7.68-1.82a11.9 11.9 0 0 0 4.34.82h.01c6.62 0 12.02-5.36 12.02-12.02C28.05 8.36 22.66 3 16.02 3zm7.02 17.14c-.3.85-1.5 1.55-2.46 1.75-.65.13-1.5.24-4.36-.93-3.66-1.5-6.02-5.2-6.2-5.44-.18-.24-1.5-2-1.5-3.8 0-1.8.94-2.68 1.28-3.05.34-.37.73-.46.97-.46.25 0 .49 0 .7.01.23.01.53-.09.83.63.3.74 1.03 2.54 1.12 2.73.09.19.15.42.03.66-.12.24-.18.39-.36.6-.18.21-.38.47-.55.63-.18.18-.37.37-.16.73.21.36.94 1.55 2.02 2.5 1.39 1.24 2.56 1.62 2.92 1.8.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.81-.18.33.12 2.1.99 2.46 1.17.36.18.6.27.69.42.09.15.09.85-.21 1.7z" />
-            </svg>
-            App met Maarten
-          </a>
-        </div>
-      </section>
-
-      <footer>
-        <div className="wrap foot-top">
-          <div className="foot-col">
-            <div className="foot-name">{settings.footerName}</div>
-            <div className="foot-links">
+          <nav className="mf-footer-nav" aria-label="Footer">
+            <p className="mf-footer-name">{settings.footerName}</p>
+            <ul>
               {settings.footerLinks
                 .filter((link) => settings.toonMedia || link.href !== "#media")
                 .map((link) => (
-                  <a key={link.href} href={link.href}>
-                    {link.label}
-                  </a>
+                  <li key={link.href}>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
                 ))}
-              <a href={`mailto:${settings.email}`}>{settings.email}</a>
-            </div>
-          </div>
-
-          <div className="foot-col foot-col-right">
+              <li>
+                <a href={`mailto:${settings.email}`}>{settings.email}</a>
+              </li>
+            </ul>
             {visibleSocials.length > 0 && (
-              <div className="foot-socials">
+              <div className="mf-footer-socials">
                 {visibleSocials.map((social) => (
                   <a
                     key={social.network}
@@ -406,13 +509,16 @@ export default function Home() {
                     rel="noopener"
                     aria-label={social.network}
                   >
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
                       <path d={SOCIAL_ICONS[social.network]} />
                     </svg>
                   </a>
                 ))}
               </div>
             )}
+          </nav>
+
+          <div className="mf-footer-callback" data-hide-sticky>
             <CallbackForm
               heading={settings.callbackHeading}
               nameLabel={settings.callbackNameLabel}
@@ -427,18 +533,13 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="wrap foot-legal">
-          <div className="copyright">{settings.footerCopyright}</div>
+        <div className="mf-wrap">
+          <p className="mf-footer-legal">{settings.footerCopyright}</p>
         </div>
-
-        <Wordmark
-          className="foot-wordmark"
-          gradientId="footer-wordmark"
-          lines={[settings.footerWordmark]}
-        />
       </footer>
 
+      <StickyCta label={settings.primaryCtaLabel} href={whatsappWithText} />
       <Effects />
-    </>
+    </div>
   );
 }

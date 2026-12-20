@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Archivo_Black } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Barlow_Condensed, Manrope } from "next/font/google";
 import { BotIdClient } from "botid/client";
 import { siteContent } from "@/content/site";
 
@@ -15,13 +15,21 @@ import "./globals.css";
 // per ip en de knop "Lijst wissen" al voor.
 const protectedRoutes = [{ path: "/api/terugbellen", method: "POST" }];
 
-// Echt zwaar display-lettertype voor het woordmerk; Arial en Helvetica houden
-// op bij gewicht 900 en zijn daarvoor te licht.
-const displayFont = Archivo_Black({
-  weight: "400",
+// De twee lettertypes uit het Midnight Fever-brandbook: Barlow Condensed Bold
+// voor koppen, Manrope (Regular en Bold) voor lopende tekst, menu en knoppen.
+// Het woordmerk zelf wordt nooit getypt: dat is altijd het logobestand uit
+// /public/brand/.
+const displayFont = Barlow_Condensed({
+  weight: ["600", "700"],
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-display",
+  variable: "--font-barlow",
+});
+
+const bodyFont = Manrope({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-manrope",
 });
 
 const siteUrl = siteContent.siteUrl;
@@ -44,13 +52,17 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#171717",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     // suppressHydrationWarning: de boothpagina zet vóór het laden van React een
     // attribuut op <html> voor de lichte weergave.
-    <html lang="nl" className={displayFont.variable} suppressHydrationWarning>
+    <html lang="nl" className={`${displayFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
       <head>
         <BotIdClient protect={protectedRoutes} />
       </head>

@@ -82,11 +82,15 @@ export default function CallbackForm({
     }
   }
 
+  // "Naam*" uit de content: het sterretje los tonen, met uitleg eronder.
+  const clean = (label: string) => label.replace(/\*\s*$/, "").trim();
+  const isRequired = (label: string) => /\*\s*$/.test(label);
+
   if (status === "success") {
     return (
-      <div className="callback">
-        <div className="callback-head">{heading}</div>
-        <p className="callback-success" role="status">
+      <div className="mf-callback">
+        <h2 className="mf-callback-head">{heading}</h2>
+        <p className="mf-callback-success" role="status">
           {successMessage}
         </p>
       </div>
@@ -94,46 +98,62 @@ export default function CallbackForm({
   }
 
   return (
-    <form className="callback" onSubmit={handleSubmit}>
-      <div className="callback-head">{heading}</div>
-      <div className="callback-fields">
-        <input
-          type="tel"
-          name="telefoon"
-          placeholder={phoneLabel}
-          aria-label={phoneLabel}
-          autoComplete="tel"
-          required
-        />
-        <input
-          type="text"
-          name="naam"
-          placeholder={nameLabel}
-          aria-label={nameLabel}
-          autoComplete="name"
-          required
-        />
+    <form className="mf-callback" onSubmit={handleSubmit}>
+      <h2 className="mf-callback-head">{heading}</h2>
+      <div className="mf-callback-fields">
+        <div className="mf-field">
+          <label htmlFor="cb-naam">
+            {clean(nameLabel)}
+            {isRequired(nameLabel) && <span aria-hidden="true"> *</span>}
+          </label>
+          <input
+            id="cb-naam"
+            type="text"
+            name="naam"
+            autoComplete="name"
+            required
+          />
+        </div>
+        <div className="mf-field">
+          <label htmlFor="cb-telefoon">
+            {clean(phoneLabel)}
+            {isRequired(phoneLabel) && <span aria-hidden="true"> *</span>}
+          </label>
+          <input
+            id="cb-telefoon"
+            type="tel"
+            name="telefoon"
+            inputMode="tel"
+            autoComplete="tel"
+            required
+          />
+        </div>
         {/* Onzichtbaar voor bezoekers; vult een bot dit in, dan negeren we het.
             De naam is bewust iets wat de browser niet automatisch invult. */}
         <input
           type="text"
           name="bedrijfsnaam"
-          className="callback-honeypot"
+          className="mf-honeypot"
           tabIndex={-1}
           autoComplete="off"
           aria-hidden="true"
         />
       </div>
-      <button type="submit" className="callback-btn" disabled={status === "sending"}>
+      <p className="mf-callback-note">* verplicht</p>
+      <button
+        type="submit"
+        className="mf-btn mf-btn-outline mf-callback-btn"
+        disabled={status === "sending"}
+      >
         {status === "sending" ? sendingLabel : buttonLabel}
       </button>
       {status === "error" && (
-        <p className="callback-error" role="alert">
+        <p className="mf-callback-error" role="alert">
           {REASON_MESSAGES[reason ?? ""] ?? errorMessage}{" "}
           <a href={whatsappHref} target="_blank" rel="noopener">
             {errorLinkLabel}
           </a>
-          {reason && <span className="callback-code"> (code: {reason})</span>}
+          {reason && <span className="mf-callback-code"> (code: {reason})</span>}
         </p>
       )}
     </form>
