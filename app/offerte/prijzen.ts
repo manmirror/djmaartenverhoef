@@ -34,10 +34,13 @@ export type Prijzen = {
 
 // Beginwaarden: bewust allemaal 0. Maarten vult de echte prijzen in via
 // /beheer. Bezoekers zien nooit bedragen: die staan alleen in de offerte.
+/** Vaste ondergrens voor de duur van een feest; lager kan ook niet via /beheer. */
+export const MINIMUM_UREN_VAST = 3;
+
 export const STANDAARD_PRIJZEN: Prijzen = {
   djUurParticulier: 0,
   djUurZakelijk: 0,
-  minimumUren: 3,
+  minimumUren: MINIMUM_UREN_VAST,
   geluid: [
     { totPersonen: 75, prijs: 0 },
     { totPersonen: 150, prijs: 0 },
@@ -89,7 +92,7 @@ export function normaliseerPrijzen(invoer: unknown): Prijzen {
   return {
     djUurParticulier: getal(p.djUurParticulier, s.djUurParticulier),
     djUurZakelijk: getal(p.djUurZakelijk, s.djUurZakelijk),
-    minimumUren: getal(p.minimumUren, s.minimumUren, 1, 12),
+    minimumUren: getal(p.minimumUren, s.minimumUren, MINIMUM_UREN_VAST, 12),
     geluid,
     lichtStandaard: getal(p.lichtStandaard, s.lichtStandaard),
     lichtExtra: getal(p.lichtExtra, s.lichtExtra),
