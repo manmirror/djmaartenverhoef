@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Manrope } from "next/font/google";
 import { BotIdClient } from "botid/client";
+import { pageMetadata } from "./_site/meta";
+import { seo } from "@/content/seo";
 import { siteContent } from "@/content/site";
 
 import "./globals.css";
@@ -13,7 +15,10 @@ import "./globals.css";
 // zaal — dan komt het verzoek niet eens de deur uit. Op een feest is dat erger
 // dan af en toe een rare regel in de lijst, en daar staan de honeypot, de rem
 // per ip en de knop "Lijst wissen" al voor.
-const protectedRoutes = [{ path: "/api/terugbellen", method: "POST" }];
+const protectedRoutes = [
+  { path: "/api/terugbellen", method: "POST" },
+  { path: "/api/offerte", method: "POST" },
+];
 
 // De twee lettertypes uit het Midnight Fever-brandbook: Barlow Condensed Bold
 // voor koppen, Manrope (Regular en Bold) voor lopende tekst, menu en knoppen.
@@ -33,23 +38,14 @@ const bodyFont = Manrope({
 });
 
 const siteUrl = siteContent.siteUrl;
-const description =
-  "DJ Maarten Verhoef — al ruim 30 jaar de dansvloer vol in en rond Uithoorn. Van cafés tot Koningsdag.";
+// Titel en beschrijving staan in content/seo.ts. Vervolgpagina's zetten hun
+// eigen titel, beschrijving en canonieke link.
+const description = seo.homeDescription;
 
 export const metadata: Metadata = {
   // Zorgt dat links en deelafbeeldingen naar het juiste domein wijzen.
   metadataBase: new URL(siteUrl),
-  title: "DJ Maarten Verhoef — djmaartenverhoef.nl",
-  description,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "nl_NL",
-    url: siteUrl,
-    siteName: "DJ Maarten Verhoef",
-    title: "DJ Maarten Verhoef",
-    description,
-  },
+  ...pageMetadata({ title: seo.homeTitle, description, path: "/" }),
 };
 
 export const viewport: Viewport = {

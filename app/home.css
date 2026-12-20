@@ -374,8 +374,9 @@ html:has(.mf) body {
   font-size: 1rem;
 }
 
-/* Telefoon en tablet: menu achter de knop "Menu". */
-@media (max-width: 1023px) {
+/* Telefoon, tablet en kleine laptop: menu achter de knop "Menu". Pas vanaf
+   1280px passen alle links en de boekingsknop naast elkaar. */
+@media (max-width: 1279px) {
   .mf-nav.is-ready .mf-menu-btn {
     display: inline-flex;
   }
@@ -1660,5 +1661,692 @@ html:has(.mf) body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================================
+   Vervolgpagina's: werkgebied, soorten feesten, veelgestelde vragen
+   ========================================================= */
+
+/* Hero-labels die doorlinken naar een eigen pagina */
+.mf-hero-events a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--mf-raspberry);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.mf-hero-events a:hover {
+  color: var(--mf-amber);
+  text-decoration-color: var(--mf-amber);
+}
+
+/* ---------- Kop van een vervolgpagina ---------- */
+
+.mf-page-hero {
+  padding-block: clamp(28px, 5vw, 64px) clamp(56px, 8vw, 104px);
+}
+.mf-page-hero-grid {
+  display: grid;
+  gap: 48px;
+}
+.mf-page-hero-copy {
+  position: relative;
+}
+.mf-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin-bottom: 20px;
+  font-size: 0.9375rem;
+  color: var(--mf-ivory-soft);
+}
+.mf-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.mf-crumbs li + li::before {
+  content: "/";
+  color: var(--mf-ivory-soft);
+}
+.mf-crumbs a {
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--mf-ivory);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.mf-crumbs a:hover {
+  color: var(--mf-amber);
+}
+.mf-page-title {
+  font-family: var(--mf-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 1.6rem + 4vw, 5.25rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.mf-page-text {
+  margin-top: 18px;
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  color: var(--mf-ivory-soft);
+}
+.mf-page-hero .mf-hero-lead {
+  max-width: 44ch;
+  color: var(--mf-ivory);
+}
+.mf-page-hero-corner {
+  margin-top: 40px;
+}
+.mf-page-hero-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-top: 4px solid var(--mf-raspberry);
+}
+.mf-page-hero-media img {
+  object-fit: cover;
+}
+@media (min-width: 1024px) {
+  .mf-page-hero-grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(48px, 6vw, 104px);
+    align-items: center;
+  }
+  .mf-page-hero-media {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* ---------- Wat je kunt verwachten / plaatsen ---------- */
+
+.mf-points,
+.mf-places {
+  padding-block: var(--mf-section);
+}
+.mf-points-grid {
+  display: grid;
+  gap: 40px;
+}
+.mf-points-list li {
+  display: flex;
+  gap: 16px;
+  padding-block: 16px;
+  border-top: 1px solid var(--mf-line-light);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.mf-points-list li:last-child {
+  border-bottom: 1px solid var(--mf-line-light);
+}
+.mf-points-list li::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-top: 0.55em;
+  background: var(--mf-raspberry);
+  flex: none;
+}
+.mf-points-sub {
+  margin-top: 40px;
+  margin-bottom: 14px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mf-raspberry);
+}
+.mf-points-sub:first-child {
+  margin-top: 0;
+}
+.mf-points-text {
+  max-width: 52ch;
+  font-size: 1.0625rem;
+}
+.mf-points-more {
+  margin-top: 32px;
+  font-weight: 700;
+}
+.mf-points-more a,
+.mf-points-text a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--mf-raspberry);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.mf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mf-chips li {
+  padding: 8px 14px;
+  border: 1.5px solid var(--mf-black);
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.mf-chips-lg li {
+  padding: 10px 18px;
+  font-family: var(--mf-display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  background: var(--mf-black);
+  color: var(--mf-ivory);
+}
+@media (min-width: 900px) {
+  .mf-points-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(56px, 7vw, 120px);
+    align-items: start;
+  }
+}
+
+/* ---------- Locaties (werkgebied) ---------- */
+
+.mf-venues-band {
+  padding-block: var(--mf-section);
+}
+.mf-venues-band .mf-venues {
+  margin-top: 0;
+  max-width: 820px;
+}
+.mf-venues-band .mf-h3 {
+  margin-bottom: 24px;
+}
+
+/* ---------- Doorlinken ---------- */
+
+.mf-linkcards {
+  padding-block: clamp(56px, 7vw, 96px);
+  background: var(--mf-black-raised);
+}
+.mf-linkcards .mf-h3 {
+  margin-bottom: 24px;
+}
+.mf-linkcards ul {
+  display: grid;
+  gap: 12px;
+}
+.mf-linkcards a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 14px 20px;
+  border: 1px solid var(--mf-line-dark);
+  border-left: 4px solid var(--mf-raspberry);
+  font-weight: 700;
+  font-size: 1.125rem;
+  transition: border-color 0.2s var(--mf-ease), color 0.2s var(--mf-ease);
+}
+.mf-linkcards a:hover {
+  border-color: var(--mf-amber);
+  color: var(--mf-amber);
+}
+@media (min-width: 768px) {
+  .mf-linkcards ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Veelgestelde vragen ---------- */
+
+.mf-faq {
+  padding-block: var(--mf-section);
+  background: var(--mf-black-raised);
+}
+.mf-faq.mf-light {
+  background: var(--mf-ivory);
+}
+.mf-faq-grid {
+  display: grid;
+  gap: 40px;
+}
+.mf-faq-head .mf-h2 {
+  max-width: 12ch;
+}
+.mf-faq-item {
+  border-top: 1px solid var(--mf-line-dark);
+}
+.mf-faq-item:last-child {
+  border-bottom: 1px solid var(--mf-line-dark);
+}
+.mf-light .mf-faq-item {
+  border-color: var(--mf-line-light);
+}
+.mf-faq-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 64px;
+  padding-block: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.mf-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.mf-faq-q {
+  font-family: var(--mf-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
+  line-height: 1.1;
+}
+.mf-faq-item summary:hover .mf-faq-q {
+  color: var(--mf-amber);
+}
+.mf-light .mf-faq-item summary:hover .mf-faq-q {
+  color: var(--mf-raspberry);
+}
+.mf-faq-icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.mf-faq-icon::before,
+.mf-faq-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 20px;
+  height: 2.5px;
+  background: var(--mf-amber);
+  transition: transform 0.25s var(--mf-ease);
+}
+.mf-light .mf-faq-icon::before,
+.mf-light .mf-faq-icon::after {
+  background: var(--mf-raspberry);
+}
+.mf-faq-icon::after {
+  transform: rotate(90deg);
+}
+.mf-faq-item[open] .mf-faq-icon::after {
+  transform: rotate(0deg);
+}
+.mf-faq-a {
+  max-width: 60ch;
+  padding-bottom: 24px;
+  font-size: 1.0625rem;
+  color: var(--mf-ivory-soft);
+}
+.mf-light .mf-faq-a {
+  color: var(--mf-ink-soft);
+}
+@media (min-width: 1024px) {
+  .mf-faq-grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(56px, 7vw, 120px);
+    align-items: start;
+  }
+  .mf-faq-head {
+    position: sticky;
+    top: calc(var(--mf-header-h) + 40px);
+  }
+}
+
+/* ---------- Footer: twee groepen links ---------- */
+
+.mf-footer-group + .mf-footer-group {
+  margin-top: 28px;
+}
+
+/* =========================================================
+   Prijscalculator (/prijs)
+   ========================================================= */
+
+.mf-calc-hero {
+  padding-bottom: clamp(40px, 6vw, 72px);
+}
+.mf-calc-section {
+  padding-block: clamp(48px, 7vw, 96px);
+}
+.mf-calc {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+.mf-calc-form {
+  --mf-focus: var(--mf-amber);
+  padding: clamp(22px, 4vw, 44px);
+  background: var(--mf-black-raised);
+  color: var(--mf-ivory);
+  border-top: 4px solid var(--mf-raspberry);
+}
+.mf-calc-progress {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mf-amber);
+}
+.mf-calc-bar {
+  height: 4px;
+  margin: 12px 0 28px;
+  background: var(--mf-line-dark);
+}
+.mf-calc-bar span {
+  display: block;
+  height: 100%;
+  background: var(--mf-amber);
+  transition: width 0.3s var(--mf-ease);
+}
+.mf-calc-step {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.mf-calc-q {
+  margin-bottom: 24px;
+  font-family: var(--mf-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+.mf-calc-q:focus {
+  outline: none;
+}
+.mf-choices {
+  display: grid;
+  gap: 12px;
+}
+.mf-choice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 64px;
+  padding: 18px 20px;
+  border: 2px solid var(--mf-field-border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.2s var(--mf-ease), background 0.2s var(--mf-ease);
+}
+.mf-choice:hover {
+  border-color: var(--mf-ivory-soft);
+}
+.mf-choice.is-checked {
+  border-color: var(--mf-amber);
+  background: rgba(246, 163, 75, 0.08);
+}
+.mf-choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.mf-choice:has(input:focus-visible) {
+  outline: 3px solid var(--mf-amber);
+  outline-offset: 3px;
+}
+.mf-choice-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border: 2px solid var(--mf-ivory-soft);
+  border-radius: 50%;
+}
+.mf-choice.is-checked .mf-choice-mark {
+  border-color: var(--mf-amber);
+  box-shadow: inset 0 0 0 4px var(--mf-black-raised);
+  background: var(--mf-amber);
+}
+.mf-choice-text {
+  display: grid;
+  gap: 4px;
+}
+.mf-choice-text strong {
+  font-size: 1.125rem;
+}
+.mf-choice-text span {
+  color: var(--mf-ivory-soft);
+  font-size: 1rem;
+}
+.mf-calc-fields {
+  display: grid;
+  gap: 18px;
+}
+.mf-calc-times {
+  display: grid;
+  gap: 18px;
+}
+.mf-field select,
+.mf-field textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  background: var(--mf-black);
+  border: 2px solid var(--mf-field-border);
+  border-radius: 3px;
+  color: var(--mf-ivory);
+  font: 400 1.125rem/1.3 var(--mf-body);
+}
+.mf-field textarea {
+  resize: vertical;
+}
+.mf-field input[type="date"] {
+  color-scheme: dark;
+}
+.mf-field select:focus-visible,
+.mf-field textarea:focus-visible {
+  border-color: var(--mf-amber);
+  outline-offset: 2px;
+}
+.mf-calc-hint {
+  font-size: 0.9375rem;
+  color: var(--mf-ivory-soft);
+}
+.mf-light .mf-calc-hint,
+.mf-calc-summary .mf-calc-hint {
+  color: var(--mf-ink-soft);
+}
+.mf-calc-form .mf-calc-hint {
+  color: var(--mf-ivory-soft);
+}
+.mf-calc-form .mf-callback-error {
+  margin-top: 20px;
+  background: var(--mf-black);
+}
+.mf-calc-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+}
+.mf-calc-nav .mf-btn-primary {
+  margin-left: auto;
+}
+
+/* Overzicht naast het formulier */
+.mf-calc-summary {
+  padding: 24px 0;
+  border-top: 2px solid var(--mf-black);
+}
+.mf-calc-summary-title {
+  margin-bottom: 12px;
+  font-family: var(--mf-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.mf-calc-summary dl > div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--mf-line-light);
+}
+.mf-calc-summary dt {
+  font-weight: 700;
+  color: var(--mf-ink-soft);
+}
+.mf-calc-summary dd {
+  font-weight: 700;
+}
+.mf-calc-summary > .mf-calc-hint {
+  margin-top: 16px;
+}
+
+.mf-calc-done {
+  max-width: 640px;
+  padding: clamp(28px, 5vw, 48px);
+  background: var(--mf-black-raised);
+  color: var(--mf-ivory);
+  border-top: 4px solid var(--mf-amber);
+}
+.mf-calc-done .mf-h2 {
+  margin-bottom: 18px;
+}
+.mf-calc-done .mf-h2:focus {
+  outline: none;
+}
+.mf-calc-done p + p {
+  margin-top: 12px;
+}
+.mf-calc-done a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--mf-amber);
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 600px) {
+  .mf-calc-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mf-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .mf-calc {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: clamp(40px, 5vw, 80px);
+  }
+  .mf-calc-summary {
+    position: sticky;
+    top: calc(var(--mf-header-h) + 32px);
+  }
+}
+
+/* Knop naar de calculator, bij contact */
+.mf-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.mf-faq-a a {
+  /* Groter klikvlak zonder dat de regel hoger wordt. */
+  padding-block: 11px;
+  font-weight: 700;
+  color: var(--mf-ivory);
+  text-decoration: underline;
+  text-decoration-color: var(--mf-amber);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.mf-light .mf-faq-a a {
+  color: var(--mf-black);
+  text-decoration-color: var(--mf-raspberry);
+}
+.mf-calc-services {
+  margin-top: 20px;
+}
+.mf-calc-services-title {
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mf-raspberry);
+}
+.mf-calc-services li {
+  display: flex;
+  gap: 12px;
+  padding-block: 6px;
+  font-weight: 700;
+}
+.mf-calc-services li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.55em;
+  background: var(--mf-raspberry);
+}
+
+/* Contactvoorkeur onderaan het offerteformulier */
+.mf-calc-voorkeur {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.mf-calc-voorkeur legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.mf-calc-voorkeur .mf-choice {
+  align-items: center;
+  min-height: 56px;
+  padding: 14px 18px;
+}
+@media (min-width: 600px) {
+  .mf-calc-voorkeur .mf-choices-drie {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* iOS Safari geeft datum- en tijdvelden een eigen breedte en centreert de tekst */
+.mf-field input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+.mf-field input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+.mf-field input[type="date"],
+.mf-field select {
+  color-scheme: dark;
+}
+
+/* Smalle schermen: knoppen onder elkaar op volle breedte, in dezelfde volgorde als de tabvolgorde */
+@media (max-width: 479px) {
+  .mf-calc-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mf-calc-nav .mf-btn {
+    width: 100%;
+    margin-left: 0;
+    justify-content: center;
   }
 }
