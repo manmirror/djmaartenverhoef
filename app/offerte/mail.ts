@@ -192,3 +192,22 @@ export function verstuurOfferte(a: Aanvraag, geldigDagen: number, voet: string) 
     html: mail.html,
   });
 }
+
+/** De herstellink voor een nieuwe beheercode. */
+export function verstuurHerstelMail(aan: string, link: string, minuten: number): Promise<MailUitkomst> {
+  return verstuur({
+    to: aan,
+    replyTo: aan,
+    subject: "Nieuwe code voor het beheer van djmaartenverhoef.nl",
+    text: [
+      "Hoi Maarten,",
+      "",
+      "Er is een nieuwe code aangevraagd voor het beheer van djmaartenverhoef.nl (prijzen en offertes).",
+      "",
+      `Open deze link binnen ${minuten} minuten om een nieuwe code in te stellen of te laten maken:`,
+      link,
+      "",
+      "De link werkt één keer. Heb je dit niet zelf aangevraagd? Dan kun je deze mail negeren: je huidige code blijft gewoon werken.",
+    ].join("\n"),
+  });
+}

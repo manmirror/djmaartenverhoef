@@ -64,7 +64,11 @@ De site vertelt zoekmachines en AI-assistenten wie Maarten is, waar hij draait e
 
 Op **/prijs** beantwoorden bezoekers zes vragen: particulier of zakelijk, alleen DJ of ook geluid en licht, datum en tijden (standaard minimaal 3 uur, in te stellen in /beheer), aantal gasten, soort licht en tot slot hun gegevens (voornaam, achternaam, telefoon, e-mail). Ze zien een opsomming van de diensten, zonder prijzen, en vragen een offerte aan. Prijzen staan alleen in de offerte die je verstuurt; er gaan ook geen bedragen naar de browser.
 
-Op **/beheer** (achter de code `BEHEER_CODE`, of anders dezelfde code als de booth: `VERZOEKJES_CODE`):
+Op **/beheer** (achter de code `BEHEER_CODE`, of anders dezelfde code als de booth: `VERZOEKJES_CODE`).
+
+**Code vergeten?** Op het inlogscherm stuurt "Code vergeten?" een eenmalige link (30 minuten geldig) naar `BEHEER_EMAIL`, of als die ontbreekt naar `OFFERTE_TO` / `CALLBACK_TO`. Met die link stel je een nieuwe code in of laat je er een maken. Die code staat versleuteld in de database en werkt naast de code uit Vercel. Hiervoor zijn de database en `RESEND_API_KEY` nodig. Het adres staat bewust niet in de code, omdat de repository openbaar is.
+
+Wat je er kunt doen:
 
 - **Prijzen:** uurprijs particulier en zakelijk, minimum aantal uren, geluid per aantal gasten, standaard licht, extra uitlichting, vaste kosten, btw, geldigheid en een tekst onderaan elke offerte. Alle bedragen exclusief btw.
 - **Aanvragen:** elke aanvraag met de berekende offerte. Pas regels en bedragen aan, voeg een persoonlijk bericht toe en klik op *Akkoord, verstuur offerte*. Pas dan gaat de offerte per mail naar de klant. Er wordt nooit iets automatisch verstuurd.

@@ -44,10 +44,13 @@ export default function Beheer() {
   const [fout, setFout] = useState("");
   const [tab, setTab] = useState<"aanvragen" | "prijzen">("aanvragen");
   const [open, setOpen] = useState<string | null>(null);
+  const [herstel, setHerstel] = useState<string | null>(null);
 
   useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get("herstel");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (token) setHerstel(token);
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCode(localStorage.getItem(SLEUTEL) ?? "");
     } catch {
       setCode("");
@@ -86,6 +89,28 @@ export default function Beheer() {
 
   if (code === null) return null;
 
+  if (herstel) {
+    return (
+      <NieuweCode
+        token={herstel}
+        klaar={(nieuw) => {
+          try {
+            localStorage.setItem(SLEUTEL, nieuw);
+          } catch {}
+          window.history.replaceState(null, "", "/beheer");
+          setHerstel(null);
+          setFout("");
+          setInvoer("");
+          setCode(nieuw);
+        }}
+        annuleer={() => {
+          window.history.replaceState(null, "", "/beheer");
+          setHerstel(null);
+        }}
+      />
+    );
+  }
+
   if (!code) {
     return (
       <form
@@ -105,6 +130,7 @@ export default function Beheer() {
         </div>
         {fout && <p className="mf-callback-error" role="alert">{fout}</p>}
         <button className="mf-btn mf-btn-primary" type="submit">Open</button>
+        <CodeVergeten />
       </form>
     );
   }
@@ -502,6 +528,131 @@ function PrijzenForm({
 
       {melding && <p className="mf-admin-melding" role="status">{melding}</p>}
       <button type="submit" className="mf-btn mf-btn-primary" disabled={bezig}>{bezig ? "Bewaren…" : "Bewaar prijzen"}</button>
+    </form>
+  );
+}
+
+function CodeVergeten() {
+  const [stand, setStand] = useState<"dicht" | "open" | "bezig" | "verstuurd">("dicht");
+  const [fout, setFout] = useState("");
+
+  if (stand === "dicht") {
+    return (
+      <button type="button" className="mf-admin-link" onClick={() => setStand("open")}>
+        Code vergeten?
+      </button>
+    );
+  }
+  if (stand === "verstuurd") {
+    return (
+      <p className="mf-admin-melding" role="status">
+        Check je mail. Er is een link verstuurd naar het e-mailadres van het beheer; die is een half uur geldig en werkt één keer.
+      </p>
+    );
+  }
+
+  const stuur = async () => {
+    setStand("bezig");
+    setFout("");
+    const antwoord = await fetch("/api/offerte/beheer/herstel", { method: "POST" }).catch(() => null);
+    if (antwoord?.ok) {
+      setStand("verstuurd");
+      return;
+    }
+    const d = antwoord ? await antwoord.json().catch(() => ({})) : {};
+    setFout(
+      d.error === "te-vaak"
+        ? "Je hebt al een paar keer een link aangevraagd. Probeer het over een kwartier opnieuw."
+        : d.error === "geen-mail"
+          ? "Er kan geen mail verstuurd worden: RESEND_API_KEY ontbreekt in Vercel."
+          : d.error === "geen-database"
+            ? "Er is geen database gekoppeld, dus een nieuwe code kan niet bewaard worden."
+            : "Versturen mislukte. Probeer het later opnieuw."
+    );
+    setStand("open");
+  };
+
+  return (
+    <div className="mf-admin-vergeten">
+      <p>We sturen een link naar het e-mailadres van het beheer. Daarmee stel je een nieuwe code in.</p>
+      {fout && <p className="mf-callback-error" role="alert">{fout}</p>}
+      <button type="button" className="mf-btn mf-btn-outline" onClick={stuur} disabled={stand === "bezig"}>
+        {stand === "bezig" ? "Versturen…" : "Stuur herstellink"}
+      </button>
+    </div>
+  );
+}
+
+const CODE_TEKENS = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function maakCode(): string {
+  const getallen = crypto.getRandomValues(new Uint32Array(16));
+  const tekens = Array.from(getallen, (n) => CODE_TEKENS[n % CODE_TEKENS.length]).join("");
+  return tekens.match(/.{4}/g)!.join("-");
+}
+
+function NieuweCode({ token, klaar, annuleer }: { token: string; klaar: (code: string) => void; annuleer: () => void }) {
+  const [nieuw, setNieuw] = useState("");
+  const [fout, setFout] = useState("");
+  const [bezig, setBezig] = useState(false);
+
+  const bewaar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = nieuw.trim();
+    if (code.length < 10) {
+      setFout("Kies een code van minstens 10 tekens, of laat er een maken.");
+      return;
+    }
+    setBezig(true);
+    setFout("");
+    const antwoord = await fetch("/api/offerte/beheer/herstel/nieuw", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token, code }),
+    }).catch(() => null);
+    setBezig(false);
+    if (antwoord?.ok) {
+      klaar(code);
+      return;
+    }
+    const d = antwoord ? await antwoord.json().catch(() => ({})) : {};
+    setFout(
+      d.error === "verlopen"
+        ? "Deze link is verlopen of al gebruikt. Vraag een nieuwe aan via “Code vergeten?”."
+        : d.error === "te-vaak"
+          ? "Te veel pogingen. Probeer het over een kwartier opnieuw."
+          : d.error === "te-kort"
+            ? "Kies een code van minstens 10 tekens."
+            : "Bewaren mislukte. Probeer het opnieuw."
+    );
+  };
+
+  return (
+    <form className="mf-admin-login" onSubmit={bewaar}>
+      <h1 className="mf-h2">Nieuwe code</h1>
+      <p>Kies een nieuwe code voor het beheer, of laat er een maken. Bewaar hem op een veilige plek, bijvoorbeeld in je wachtwoordbeheerder.</p>
+      <div className="mf-field">
+        <label htmlFor="beheer-nieuw">Nieuwe code (minstens 10 tekens)</label>
+        <input
+          id="beheer-nieuw"
+          type="text"
+          value={nieuw}
+          onChange={(e) => setNieuw(e.target.value)}
+          autoComplete="new-password"
+          autoCapitalize="off"
+          spellCheck={false}
+        />
+      </div>
+      <button type="button" className="mf-btn mf-btn-outline" onClick={() => setNieuw(maakCode())}>
+        Maak een code voor me
+      </button>
+      {fout && <p className="mf-callback-error" role="alert">{fout}</p>}
+      <button className="mf-btn mf-btn-primary" type="submit" disabled={bezig}>
+        {bezig ? "Bewaren…" : "Bewaar en open beheer"}
+      </button>
+      <button type="button" className="mf-admin-link" onClick={annuleer}>
+        Annuleren
+      </button>
     </form>
   );
 }

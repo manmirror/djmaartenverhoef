@@ -255,3 +255,24 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Code vergeten / nieuwe code */
+.mf-admin-link {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--mf-ivory);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.mf-admin-link:hover {
+  color: var(--mf-amber);
+}
+.mf-admin-vergeten {
+  display: grid;
+  gap: 12px;
+}
