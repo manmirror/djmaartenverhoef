@@ -6,6 +6,7 @@ import Corner from "./Corner";
 import Effects from "./Effects";
 import SiteNav from "./SiteNav";
 import StickyCta from "./StickyCta";
+import StyleOrbit from "./StyleOrbit";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { buildEmbed } from "./embeds";
 import { siteContent } from "@/content/site";
@@ -75,13 +76,6 @@ export default function Home() {
   // De uitspraak per zin op een eigen regel.
   const statementLines = settings.statementText.match(/[^.!?]+[.!?]+/g) ?? [
     settings.statementText,
-  ];
-
-  // De stijlen als tracklist: de eerste helft is kant A, de rest kant B.
-  const half = Math.ceil(settings.orbitStyles.length / 2);
-  const sides = [
-    { label: "Kant A", prefix: "A", items: settings.orbitStyles.slice(0, half) },
-    { label: "Kant B", prefix: "B", items: settings.orbitStyles.slice(half) },
   ];
 
   const primaryCta = (extraClass = "") => (
@@ -286,30 +280,12 @@ export default function Home() {
         {/* STIJLEN + APPJE */}
         <section className="mf-styles" aria-labelledby="styles-title">
           <div className="mf-wrap mf-styles-grid">
-            <div className="mf-tracklist" data-reveal>
-              <p className="mf-eyebrow">Muziekstijlen</p>
-              <h2 id="styles-title" className="mf-h2">
-                {settings.chatHeading}
-              </h2>
-              <div className="mf-sides">
-                {sides.map((side) => (
-                  <div className="mf-side" key={side.label}>
-                    <h3 className="mf-side-label">{side.label}</h3>
-                    <ol>
-                      {side.items.map((style, i) => (
-                        <li key={style}>
-                          <span className="mf-side-num" aria-hidden="true">
-                            {side.prefix}
-                            {i + 1}
-                          </span>
-                          {style}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <StyleOrbit
+              eyebrow="Muziekstijlen"
+              heading={settings.chatHeading}
+              headingId="styles-title"
+              styles={settings.orbitStyles}
+            />
 
             <div className="mf-reach">
               <ChatCard

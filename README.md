@@ -21,7 +21,7 @@ Open [http://localhost:3000](http://localhost:3000) om de site te bekijken.
 - `app/home.css` — de Midnight Fever-stijl van de homepage (kleuren, typografie, layout); bovenin staan de merkkleuren en contrastregels
 - `app/globals.css` — basisstijl en de stijl van de verzoekjespagina's
 - `app/layout.tsx` — root layout, lettertypes (Barlow Condensed + Manrope) en metadata
-- `app/SiteNav.tsx`, `app/StickyCta.tsx`, `app/Effects.tsx` — menu, vaste boekingsknop op mobiel en de rustige scroll-animaties
+- `app/SiteNav.tsx`, `app/StickyCta.tsx`, `app/StyleOrbit.tsx`, `app/Effects.tsx` — menu, vaste boekingsknop op mobiel, de draaiende muziekstijlen en de rustige scroll-animaties
 - `app/icon.svg`, `app/apple-icon.png`, `app/favicon.ico` — favicon op basis van het MV-monogram
 
 ## Huisstijl: Midnight Fever

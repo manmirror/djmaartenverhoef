@@ -926,44 +926,147 @@ html:has(.mf) body {
   display: grid;
   gap: 64px;
 }
-.mf-tracklist .mf-h2 {
-  max-width: 11ch;
+/* Draaiende stijlen. De hoek --mf-turn loopt in 44 s rond; elk label staat
+   op cos/sin van die hoek plus zijn eigen hoek, dus de baan is ovaal en de
+   labels blijven rechtop. Zonder @property-ondersteuning staan ze stil op
+   hun plek, wat er net zo goed uitziet. */
+@property --mf-turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
 }
-.mf-sides {
-  display: grid;
-  gap: 36px;
-  margin-top: 44px;
+.mf-orbit {
+  --rx: calc(50cqi - 88px);
+  --ry: calc(50cqb - 34px);
+  position: relative;
+  container-type: size;
+  height: clamp(460px, 120vw, 560px);
+  overflow: hidden;
+  background: var(--mf-black-raised);
+  border-top: 4px solid var(--mf-raspberry);
 }
-.mf-side-label {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 3px solid var(--mf-raspberry);
-  font-family: var(--mf-body);
+.mf-orbit-ring {
+  position: absolute;
+  inset: 0;
+  animation: mf-turn 44s linear infinite;
+}
+/* De baan zelf: een dunne groef, als op een plaat. */
+.mf-orbit-ring::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--rx) * 2);
+  height: calc(var(--ry) * 2);
+  border: 1px dashed var(--mf-line-dark);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.mf-orbit-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  padding: 9px 14px;
+  border: 1px solid var(--mf-line-dark);
+  border-radius: 3px;
+  background: var(--mf-black);
+  color: var(--mf-ivory);
   font-weight: 700;
-  font-size: 0.9375rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mf-amber);
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(-50%, -50%)
+    translate(
+      calc(cos(var(--mf-turn) + var(--angle)) * var(--rx)),
+      calc(sin(var(--mf-turn) + var(--angle)) * var(--ry))
+    );
 }
-.mf-side li {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding-block: 12px;
-  border-bottom: 1px solid var(--mf-line-dark);
+.mf-orbit-item:nth-child(3n + 1) {
+  background: var(--mf-raspberry);
+  border-color: var(--mf-raspberry);
+}
+.mf-orbit-item:nth-child(5) {
+  background: var(--mf-amber);
+  border-color: var(--mf-amber);
+  color: var(--mf-black);
+}
+.mf-orbit-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: min(15ch, 60cqi);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.mf-orbit-center .mf-eyebrow {
+  margin-bottom: 10px;
+}
+.mf-orbit-heading {
   font-family: var(--mf-display);
   font-weight: 700;
-  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
-  line-height: 1.05;
-  text-transform: uppercase;
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  line-height: 0.98;
+  text-wrap: balance;
 }
-.mf-side-num {
-  min-width: 2.2em;
-  font-family: var(--mf-body);
-  font-size: 0.9375rem;
-  letter-spacing: 0.06em;
-  color: var(--mf-ivory-soft);
+.mf-orbit:hover .mf-orbit-ring,
+.mf-orbit:focus-within .mf-orbit-ring,
+.mf-orbit.is-paused .mf-orbit-ring {
+  animation-play-state: paused;
+}
+.mf-orbit-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--mf-black);
+  border: 1px solid var(--mf-line-dark);
+  border-radius: 3px;
+  color: var(--mf-ivory);
+  font: 700 0.9375rem/1 var(--mf-body);
+  cursor: pointer;
+}
+.mf-orbit-toggle:hover {
+  border-color: var(--mf-ivory-soft);
+}
+.mf-orbit-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+@keyframes mf-turn {
+  to {
+    --mf-turn: 360deg;
+  }
+}
+@media (max-width: 599px) {
+  .mf-orbit {
+    --rx: calc(50cqi - 70px);
+    margin-inline: calc(var(--mf-pad) * -1);
+  }
+  .mf-orbit-item {
+    padding: 7px 11px;
+    font-size: 0.9375rem;
+  }
+  .mf-orbit-center {
+    width: min(11ch, 46cqi);
+  }
+  .mf-orbit-heading {
+    font-size: 2rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mf-orbit-ring {
+    animation: none;
+  }
+  .mf-orbit-toggle {
+    display: none;
+  }
 }
 
 .mf-reach {
@@ -1048,20 +1151,15 @@ html:has(.mf) body {
   color: var(--mf-ivory-soft);
   max-width: 44ch;
 }
-@media (min-width: 600px) {
-  .mf-sides {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px;
-  }
-}
 @media (min-width: 1024px) {
   .mf-styles-grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(56px, 6vw, 104px);
-    align-items: start;
+    gap: clamp(32px, 4vw, 64px);
+    align-items: stretch;
   }
-  .mf-side li {
-    font-size: clamp(1.75rem, 0.6rem + 1.7vw, 2.75rem);
+  .mf-orbit {
+    height: auto;
+    min-height: 560px;
   }
 }
 

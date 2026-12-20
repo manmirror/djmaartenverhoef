@@ -113,7 +113,7 @@ export const siteContent = {
     "Het Fort, De Kwakel",
   ],
 
-  // Muziekstijlen: getoond als een tracklist, kant A en kant B.
+  // Muziekstijlen: draaien langzaam in een cirkel om de kop.
   chatHeading: "Eén dj, meerdere stijlen.",
   orbitStyles: [
     "Electro",
