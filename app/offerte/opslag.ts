@@ -96,7 +96,7 @@ function bijgewerkt(a: Aanvraag | null): Aanvraag | null {
   if (!a?.id) return null;
   return {
     ...a,
-    regels: (a.regels ?? []).map(normaliseerRegel).filter((r): r is Regel => r !== null),
+    regels: (a.regels ?? []).map((regel) => normaliseerRegel(regel, a.btwPercentage ?? 21)).filter((r): r is Regel => r !== null),
   };
 }
 

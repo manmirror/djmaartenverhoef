@@ -6,11 +6,26 @@ import { Resend } from "resend";
 import { siteContent } from "@/content/site";
 
 import type { Aanvraag } from "./opslag";
-import { VOORKEUR_LABEL, aantalTekst, euro, totalen, urenTekst, duurUren, type Regel } from "./prijzen";
+import {
+  VOORKEUR_LABEL,
+  aantalTekst,
+  euro,
+  tariefTekst,
+  totalen,
+  urenTekst,
+  duurUren,
+  type BtwTarief,
+  type Regel,
+} from "./prijzen";
 
 /** "5 x € 75,00 = € 375,00" */
 function regelTekst(r: Regel) {
-  return `${r.omschrijving}: ${aantalTekst(r.aantal)} x ${euro(r.prijs)} = ${euro(r.bedrag)}`;
+  return `${r.omschrijving}: ${aantalTekst(r.aantal)} x ${euro(r.prijs)} = ${euro(r.bedrag)} (btw ${tariefTekst(r.btw)})`;
+}
+
+/** "Btw 9% over € 375,00" */
+function btwLabel(t: BtwTarief) {
+  return `Btw ${tariefTekst(t.tarief)} over ${euro(t.grondslag)}`;
 }
 
 // Zelfde afzender en ontvanger als het terugbelformulier.
@@ -73,7 +88,7 @@ function feestRegels(a: Aanvraag): [string, string][] {
 }
 
 export function meldNieuweAanvraag(a: Aanvraag, beheerUrl: string | null) {
-  const t = totalen(a.regels, a.btwPercentage);
+  const t = totalen(a.regels);
   const tekst = [
     `Nieuwe offerteaanvraag ${a.nummer} van ${a.voornaam} ${a.achternaam}.`,
     "",
@@ -88,7 +103,7 @@ export function meldNieuweAanvraag(a: Aanvraag, beheerUrl: string | null) {
     "Berekende offerte (excl. btw):",
     ...t.regels.map((r) => `- ${regelTekst(r)}`),
     `Subtotaal: ${euro(t.subtotaal)}`,
-    `Btw ${a.btwPercentage}%: ${euro(t.btw)}`,
+    ...t.btwPerTarief.map((b) => `${btwLabel(b)}: ${euro(b.btw)}`),
     `Totaal: ${euro(t.totaal)}`,
     "",
     beheerUrl
@@ -108,7 +123,7 @@ const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
-  const t = totalen(a.regels, a.btwPercentage);
+  const t = totalen(a.regels);
   const geldigTot = new Date(Date.now() + geldigDagen * 86400000);
   const geldigTekst = new Intl.DateTimeFormat("nl-NL", {
     day: "numeric",
@@ -129,7 +144,7 @@ export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
     ...t.regels.map(regelTekst),
     "",
     `Subtotaal (excl. btw): ${euro(t.subtotaal)}`,
-    `Btw ${a.btwPercentage}%: ${euro(t.btw)}`,
+    ...t.btwPerTarief.map((b) => `${btwLabel(b)}: ${euro(b.btw)}`),
     `Totaal${zakelijk ? " (incl. btw)" : ""}: ${euro(t.totaal)}`,
     "",
     `Deze offerte is geldig tot en met ${geldigTekst}.`,
@@ -146,9 +161,9 @@ export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
   const cel = "padding:8px 0;border-top:1px solid #e3d8c8;";
   const getal = `${cel}text-align:right;white-space:nowrap;padding-left:12px;`;
   const regelRij = (r: Regel) =>
-    `<tr><td style="${cel}">${esc(r.omschrijving)}</td><td style="${getal}">${aantalTekst(r.aantal)}</td><td style="${getal}">${euro(r.prijs)}</td><td style="${getal}">${euro(r.bedrag)}</td></tr>`;
+    `<tr><td style="${cel}">${esc(r.omschrijving)}</td><td style="${getal}">${aantalTekst(r.aantal)}</td><td style="${getal}">${euro(r.prijs)}</td><td style="${getal}">${tariefTekst(r.btw)}</td><td style="${getal}">${euro(r.bedrag)}</td></tr>`;
   const rij = (links: string, rechts: string) =>
-    `<tr><td colspan="3" style="${cel}">${links}</td><td style="${getal}">${rechts}</td></tr>`;
+    `<tr><td colspan="4" style="${cel}">${links}</td><td style="${getal}">${rechts}</td></tr>`;
   const kop = "padding:0 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#4a4440;font-weight:700;";
 
   const html = `<!doctype html><html lang="nl"><body style="margin:0;background:#f3e9da;font-family:Arial,Helvetica,sans-serif;color:#171717;">
@@ -164,11 +179,11 @@ export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
 ${feestRegels(a).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#4a4440;width:120px;">${esc(k)}</td><td style="padding:4px 0;">${esc(v)}</td></tr>`).join("")}
 </table>
 <table style="width:100%;border-collapse:collapse;font-size:15px;">
-<tr><th style="${kop}text-align:left;">Omschrijving</th><th style="${kop}text-align:right;padding-left:12px;">Aantal</th><th style="${kop}text-align:right;padding-left:12px;">Prijs</th><th style="${kop}text-align:right;padding-left:12px;">Totaal</th></tr>
+<tr><th style="${kop}text-align:left;">Omschrijving</th><th style="${kop}text-align:right;padding-left:12px;">Aantal</th><th style="${kop}text-align:right;padding-left:12px;">Prijs</th><th style="${kop}text-align:right;padding-left:12px;">Btw</th><th style="${kop}text-align:right;padding-left:12px;">Totaal</th></tr>
 ${t.regels.map(regelRij).join("")}
 ${rij("Subtotaal (excl. btw)", euro(t.subtotaal))}
-${rij(`Btw ${a.btwPercentage}%`, euro(t.btw))}
-<tr><td colspan="3" style="padding:12px 0;border-top:2px solid #171717;font-weight:700;font-size:18px;">Totaal${zakelijk ? " (incl. btw)" : ""}</td><td style="padding:12px 0;border-top:2px solid #171717;text-align:right;font-weight:700;font-size:18px;white-space:nowrap;">${euro(t.totaal)}</td></tr>
+${t.btwPerTarief.map((b) => rij(esc(btwLabel(b)), euro(b.btw))).join("")}
+<tr><td colspan="4" style="padding:12px 0;border-top:2px solid #171717;font-weight:700;font-size:18px;">Totaal${zakelijk ? " (incl. btw)" : ""}</td><td style="padding:12px 0;border-top:2px solid #171717;text-align:right;font-weight:700;font-size:18px;white-space:nowrap;">${euro(t.totaal)}</td></tr>
 </table>
 <p style="margin:10px 0 0;font-size:13px;color:#4a4440;">Prijzen per stuk of per uur, exclusief btw.</p>
 <p style="margin:16px 0 0;font-size:14px;color:#4a4440;">Deze offerte is geldig tot en met ${esc(geldigTekst)}.</p>
