@@ -139,7 +139,8 @@
 }
 .mf-admin-line input,
 .mf-admin-input input,
-.mf-admin input:not([type="checkbox"]) {
+.mf-admin input:not([type="checkbox"]),
+.mf-admin-line select {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
@@ -227,7 +228,7 @@
   }
 }
 .mf-admin-regel {
-  grid-template-columns: minmax(0, 1fr) 76px 150px 110px 44px;
+  grid-template-columns: minmax(0, 1fr) 76px 150px 84px 110px 44px;
 }
 .mf-admin-regel-kop {
   font-size: 0.8125rem;
@@ -236,14 +237,14 @@
   text-transform: uppercase;
   color: var(--mf-ivory-soft);
 }
-.mf-admin-regel-kop span:nth-child(4),
+.mf-admin-regel-kop span:nth-child(5),
 .mf-admin-regel-totaal {
   text-align: right;
   white-space: nowrap;
 }
 @media (max-width: 719px) {
   .mf-admin-regel {
-    grid-template-columns: 70px minmax(0, 1fr) 44px;
+    grid-template-columns: 70px minmax(0, 1fr) 84px 44px;
   }
   .mf-admin-regel > input:first-of-type {
     grid-column: 1 / -1;
@@ -253,6 +254,7 @@
   }
   .mf-admin-regel-totaal {
     grid-column: 1 / -1;
+    order: 2;
   }
 }
 
@@ -275,4 +277,8 @@
 .mf-admin-vergeten {
   display: grid;
   gap: 12px;
+}
+.mf-admin-line select {
+  color-scheme: dark;
+  padding-right: 4px;
 }

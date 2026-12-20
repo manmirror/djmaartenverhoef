@@ -22,7 +22,7 @@ function pasAan(aanvraag: Aanvraag, body: Record<string, unknown>): Aanvraag {
   if (Array.isArray(body.regels)) {
     volgende.regels = body.regels
       .slice(0, 20)
-      .map(normaliseerRegel)
+      .map((regel) => normaliseerRegel(regel, aanvraag.btwPercentage ?? 21))
       .filter((r): r is Regel => r !== null);
   }
   if (typeof body.bericht === "string") volgende.bericht = body.bericht.slice(0, 2000);

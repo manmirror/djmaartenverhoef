@@ -25,6 +25,9 @@ export type Prijzen = {
   /** Vaste kosten per feest, bijvoorbeeld voorrijden en opbouw. */
   vasteKosten: number;
   vasteKostenLabel: string;
+  /** Btw op de DJ zelf (optreden), standaard 9%. */
+  btwDj: number;
+  /** Btw op geluid, licht en overige kosten, standaard 21%. */
   btwPercentage: number;
   /** Zoveel dagen is een offerte geldig. */
   geldigDagen: number;
@@ -51,12 +54,15 @@ export const STANDAARD_PRIJZEN: Prijzen = {
   lichtExtra: 0,
   vasteKosten: 0,
   vasteKostenLabel: "Voorrijden, opbouw en afbouw",
+  btwDj: 9,
   btwPercentage: 21,
   geldigDagen: 14,
   offerteVoet: "",
 };
 
 function getal(waarde: unknown, standaard: number, min = 0, max = 100000): number {
+  // Ontbreekt een veld (bv. een nieuw veld bij oudere opgeslagen prijzen), dan de standaard.
+  if (waarde === undefined || waarde === null || waarde === "") return standaard;
   const n = typeof waarde === "number" ? waarde : Number(String(waarde ?? "").replace(",", "."));
   if (!Number.isFinite(n)) return standaard;
   return Math.min(max, Math.max(min, Math.round(n * 100) / 100));
@@ -99,6 +105,7 @@ export function normaliseerPrijzen(invoer: unknown): Prijzen {
     vasteKosten: getal(p.vasteKosten, s.vasteKosten),
     vasteKostenLabel:
       String(p.vasteKostenLabel ?? s.vasteKostenLabel).trim().slice(0, 80) || s.vasteKostenLabel,
+    btwDj: getal(p.btwDj, s.btwDj, 0, 50),
     btwPercentage: getal(p.btwPercentage, s.btwPercentage, 0, 50),
     geldigDagen: getal(p.geldigDagen, s.geldigDagen, 1, 365),
     offerteVoet: String(p.offerteVoet ?? "").slice(0, 2000),
@@ -157,14 +164,19 @@ export type Regel = {
   prijs: number;
   /** aantal × prijs, afgerond op centen. */
   bedrag: number;
+  /** Btw-tarief van deze regel in procenten (9 voor de DJ, 21 voor apparatuur). */
+  btw: number;
 };
 
-export function maakRegel(omschrijving: string, aantal: number, prijs: number): Regel {
-  return { omschrijving, aantal, prijs, bedrag: rond(aantal * prijs) };
+export function maakRegel(omschrijving: string, aantal: number, prijs: number, btw: number): Regel {
+  return { omschrijving, aantal, prijs, bedrag: rond(aantal * prijs), btw };
 }
 
-/** Oudere regels hadden alleen een bedrag: dat wordt 1 × dat bedrag. */
-export function normaliseerRegel(invoer: unknown): Regel | null {
+/**
+ * Oudere regels hadden alleen een bedrag: dat wordt 1 × dat bedrag. Regels
+ * zonder eigen btw-tarief krijgen het tarief dat toen voor de hele offerte gold.
+ */
+export function normaliseerRegel(invoer: unknown, standaardBtw = 21): Regel | null {
   const r = (invoer ?? {}) as Record<string, unknown>;
   const omschrijving = String(r.omschrijving ?? "").trim().slice(0, 140);
   if (!omschrijving) return null;
@@ -181,7 +193,9 @@ export function normaliseerRegel(invoer: unknown): Regel | null {
   }
   aantal = Math.min(1000, Math.max(0, Math.round(aantal * 100) / 100));
   prijs = Math.round(prijs * 100) / 100;
-  return maakRegel(omschrijving, aantal, prijs);
+  const btwGetal = getal(r.btw);
+  const btw = Number.isNaN(btwGetal) ? standaardBtw : Math.min(50, Math.max(0, btwGetal));
+  return maakRegel(omschrijving, aantal, prijs, btw);
 }
 
 /** "5" of "4,5": een aantal zonder overbodige nullen. */
@@ -193,6 +207,7 @@ export type Berekening = {
   regels: Regel[];
   subtotaal: number;
   btw: number;
+  btwPerTarief: BtwTarief[];
   totaal: number;
   uren: number;
   gefactureerdeUren: number;
@@ -210,34 +225,51 @@ export function berekenOfferte(k: Keuzes, p: Prijzen): Berekening | null {
   const uurprijs = k.soort === "zakelijk" ? p.djUurZakelijk : p.djUurParticulier;
 
   const regels: Regel[] = [
-    maakRegel(`DJ, per uur (${k.begin} tot ${k.eind})`, gefactureerdeUren, uurprijs),
+    maakRegel(`DJ, per uur (${k.begin} tot ${k.eind})`, gefactureerdeUren, uurprijs, p.btwDj),
   ];
 
   if (k.pakket === "compleet") {
     const index = Math.min(Math.max(0, k.personen), p.geluid.length - 1);
     regels.push(
-      maakRegel(`Geluid, ${staffelLabel(p.geluid, index).toLowerCase()}`, 1, p.geluid[index].prijs)
+      maakRegel(`Geluid, ${staffelLabel(p.geluid, index).toLowerCase()}`, 1, p.geluid[index].prijs, p.btwPercentage)
     );
     regels.push(
       k.licht === "extra"
-        ? maakRegel("Licht: extra uitlichting", 1, p.lichtExtra)
-        : maakRegel("Licht: standaard", 1, p.lichtStandaard)
+        ? maakRegel("Licht: extra uitlichting", 1, p.lichtExtra, p.btwPercentage)
+        : maakRegel("Licht: standaard", 1, p.lichtStandaard, p.btwPercentage)
     );
   }
 
   if (p.vasteKosten > 0) {
-    regels.push(maakRegel(p.vasteKostenLabel, 1, p.vasteKosten));
+    regels.push(maakRegel(p.vasteKostenLabel, 1, p.vasteKosten, p.btwPercentage));
   }
 
-  return { ...totalen(regels, p.btwPercentage), uren, gefactureerdeUren };
+  return { ...totalen(regels), uren, gefactureerdeUren };
 }
 
-/** Subtotaal, btw en totaal van een lijst regels (ook na aanpassen in het beheer). */
-export function totalen(invoer: Regel[], btwPercentage: number) {
-  const regels = invoer.map((r) => maakRegel(r.omschrijving, r.aantal, r.prijs));
+/** Btw per tarief: over welk bedrag (grondslag) en hoeveel. */
+export type BtwTarief = { tarief: number; grondslag: number; btw: number };
+
+/** Subtotaal, btw per tarief en totaal van een lijst regels (ook na aanpassen in het beheer). */
+export function totalen(invoer: Regel[]) {
+  const regels = invoer.map((r) => maakRegel(r.omschrijving, r.aantal, r.prijs, r.btw));
   const subtotaal = rond(regels.reduce((som, r) => som + r.bedrag, 0));
-  const btw = rond((subtotaal * btwPercentage) / 100);
-  return { regels, subtotaal, btw, totaal: rond(subtotaal + btw) };
+  const perTarief = new Map<number, number>();
+  for (const r of regels) perTarief.set(r.btw, (perTarief.get(r.btw) ?? 0) + r.bedrag);
+  const btwPerTarief: BtwTarief[] = [...perTarief.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([tarief, grondslag]) => ({
+      tarief,
+      grondslag: rond(grondslag),
+      btw: rond((grondslag * tarief) / 100),
+    }));
+  const btw = rond(btwPerTarief.reduce((som, t) => som + t.btw, 0));
+  return { regels, subtotaal, btw, btwPerTarief, totaal: rond(subtotaal + btw) };
+}
+
+/** "9%" of "10,5%" */
+export function tariefTekst(tarief: number): string {
+  return `${String(tarief).replace(".", ",")}%`;
 }
 
 export function euro(bedrag: number): string {

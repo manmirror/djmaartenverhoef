@@ -11,6 +11,7 @@ import {
   maakRegel,
   euro,
   staffelLabel,
+  tariefTekst,
   totalen,
   urenTekst,
   duurUren,
@@ -218,11 +219,12 @@ function AanvraagDetail({
   prijzen: Prijzen;
   bijgewerkt: (a: Aanvraag | null) => void;
 }) {
-  type Invoer = { omschrijving: string; aantal: string; prijs: string };
+  type Invoer = { omschrijving: string; aantal: string; prijs: string; btw: string };
   const naarInvoer = (r: Regel): Invoer => ({
     omschrijving: r.omschrijving,
     aantal: aantalTekst(r.aantal),
     prijs: String(r.prijs).replace(".", ","),
+    btw: String(r.btw),
   });
   const [regels, setRegels] = useState<Invoer[]>(aanvraag.regels.map(naarInvoer));
   const zet = (i: number, veld: keyof Invoer, waarde: string) =>
@@ -235,8 +237,10 @@ function AanvraagDetail({
   const alsGetal = (w: string) => Number(w.replace(",", ".")) || 0;
   const alsRegels: Regel[] = regels
     .filter((r) => r.omschrijving.trim())
-    .map((r) => maakRegel(r.omschrijving, alsGetal(r.aantal), alsGetal(r.prijs)));
-  const t = totalen(alsRegels, aanvraag.btwPercentage);
+    .map((r) => maakRegel(r.omschrijving, alsGetal(r.aantal), alsGetal(r.prijs), alsGetal(r.btw)));
+  const t = totalen(alsRegels);
+  // De tarieven die je per regel kunt kiezen; een afwijkend oud tarief blijft kiesbaar.
+  const tarieven = [...new Set([0, prijzen.btwDj, prijzen.btwPercentage, ...alsRegels.map((r) => r.btw)])].sort((a, b) => a - b);
   const uren = duurUren(aanvraag.keuzes.begin, aanvraag.keuzes.eind);
 
   async function stuur(methode: "PATCH" | "POST" | "DELETE") {
@@ -318,6 +322,7 @@ function AanvraagDetail({
           <span>Omschrijving</span>
           <span>Aantal</span>
           <span>Prijs per stuk/uur</span>
+          <span>Btw</span>
           <span>Totaal</span>
           <span />
         </div>
@@ -334,6 +339,12 @@ function AanvraagDetail({
                 <span aria-hidden="true">€</span>
                 <input id={`${id}-p`} inputMode="decimal" value={r.prijs} onChange={(e) => zet(i, "prijs", e.target.value)} />
               </span>
+              <label className="mf-sr" htmlFor={`${id}-b`}>Btw-tarief regel {i + 1}</label>
+              <select id={`${id}-b`} value={String(alsGetal(r.btw))} onChange={(e) => zet(i, "btw", e.target.value)}>
+                {tarieven.map((tarief) => (
+                  <option key={tarief} value={String(tarief)}>{tariefTekst(tarief)}</option>
+                ))}
+              </select>
               <span className="mf-admin-regel-totaal">{euro(alsGetal(r.aantal) * alsGetal(r.prijs))}</span>
               <button type="button" className="mf-admin-x" aria-label={`Verwijder regel ${i + 1}`} onClick={() => setRegels(regels.filter((_, j) => j !== i))}>×</button>
             </div>
@@ -341,13 +352,15 @@ function AanvraagDetail({
         })}
       </div>
       <div className="mf-admin-row">
-        <button type="button" className="mf-btn mf-btn-outline mf-admin-small" onClick={() => setRegels([...regels, { omschrijving: "", aantal: "1", prijs: "0" }])}>+ Regel</button>
+        <button type="button" className="mf-btn mf-btn-outline mf-admin-small" onClick={() => setRegels([...regels, { omschrijving: "", aantal: "1", prijs: "0", btw: String(prijzen.btwPercentage) }])}>+ Regel</button>
         <button type="button" className="mf-btn mf-btn-outline mf-admin-small" onClick={herbereken}>Herbereken met huidige prijzen</button>
       </div>
       <table className="mf-admin-totals">
         <tbody>
           <tr><td>Subtotaal</td><td>{euro(t.subtotaal)}</td></tr>
-          <tr><td>Btw {aanvraag.btwPercentage}%</td><td>{euro(t.btw)}</td></tr>
+          {t.btwPerTarief.map((b) => (
+            <tr key={b.tarief}><td>Btw {tariefTekst(b.tarief)} over {euro(b.grondslag)}</td><td>{euro(b.btw)}</td></tr>
+          ))}
           <tr><th>Totaal</th><th>{euro(t.totaal)}</th></tr>
         </tbody>
       </table>
@@ -518,7 +531,8 @@ function PrijzenForm({
           <input id="p-vasteKostenLabel" value={p.vasteKostenLabel} onChange={(e) => setP({ ...p, vasteKostenLabel: e.target.value })} />
         </div>
         {getal("vasteKosten", "Vaste kosten per feest (0 = niet tonen)")}
-        {getal("btwPercentage", "Btw", "%")}
+        {getal("btwDj", "Btw op de DJ (optreden)", "%")}
+        {getal("btwPercentage", "Btw op geluid, licht en overige kosten", "%")}
         {getal("geldigDagen", "Offerte geldig", "dagen")}
       </div>
       <div className="mf-field">
