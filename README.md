@@ -62,7 +62,7 @@ De site vertelt zoekmachines en AI-assistenten wie Maarten is, waar hij draait e
 
 ## Prijscalculator en offertes
 
-Op **/prijs** beantwoorden bezoekers zes vragen: particulier of zakelijk, alleen DJ of ook geluid en licht, datum en tijden (minimaal 4 uur), aantal gasten, soort licht en tot slot hun gegevens (voornaam, achternaam, telefoon, e-mail). Ze zien een opsomming van de diensten, zonder prijzen, en vragen een offerte aan. Prijzen staan alleen in de offerte die je verstuurt; er gaan ook geen bedragen naar de browser.
+Op **/prijs** beantwoorden bezoekers zes vragen: particulier of zakelijk, alleen DJ of ook geluid en licht, datum en tijden (standaard minimaal 3 uur, in te stellen in /beheer), aantal gasten, soort licht en tot slot hun gegevens (voornaam, achternaam, telefoon, e-mail). Ze zien een opsomming van de diensten, zonder prijzen, en vragen een offerte aan. Prijzen staan alleen in de offerte die je verstuurt; er gaan ook geen bedragen naar de browser.
 
 Op **/beheer** (achter de code `BEHEER_CODE`, of anders dezelfde code als de booth: `VERZOEKJES_CODE`):
 

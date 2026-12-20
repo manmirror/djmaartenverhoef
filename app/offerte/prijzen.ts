@@ -37,7 +37,7 @@ export type Prijzen = {
 export const STANDAARD_PRIJZEN: Prijzen = {
   djUurParticulier: 0,
   djUurZakelijk: 0,
-  minimumUren: 4,
+  minimumUren: 3,
   geluid: [
     { totPersonen: 75, prijs: 0 },
     { totPersonen: 150, prijs: 0 },
