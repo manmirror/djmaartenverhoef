@@ -22,6 +22,9 @@ Open [http://localhost:3000](http://localhost:3000) om de site te bekijken.
 - `app/werkgebied/page.tsx` — de pagina /werkgebied (Uithoorn en 20 km rondom)
 - `app/[feest]/page.tsx` — de pagina's /dj-verjaardag, /dj-jubileum, /dj-bruiloft en /dj-bedrijfsfeest
 - `app/_site/` — gedeelde onderdelen: kopbalk en footer (`SiteShell`), stappen, contactblok, veelgestelde vragen, en de gestructureerde gegevens voor Google en AI (`schema.ts`)
+- `app/prijs/` — de prijscalculator op /prijs (offerte aanvragen)
+- `app/beheer/` — het beheer op /beheer: prijzen invullen en offertes nakijken en versturen
+- `app/offerte/` — de berekening, de opslag en de mails van de offertes; `app/api/offerte/` de bijbehorende API
 - `app/robots.ts`, `app/sitemap.ts`, `app/llms.txt/` — robots.txt (ook ChatGPT, Claude en Perplexity mogen de site lezen), sitemap.xml en een korte samenvatting voor AI-assistenten op /llms.txt
 - `app/home.css` — de Midnight Fever-stijl van de homepage (kleuren, typografie, layout); bovenin staan de merkkleuren en contrastregels
 - `app/globals.css` — basisstijl en de stijl van de verzoekjespagina's
@@ -56,6 +59,17 @@ De site vertelt zoekmachines en AI-assistenten wie Maarten is, waar hij draait e
 - Op elke pagina staat gestructureerde data (JSON-LD): een `EntertainmentBusiness` met een cirkel van 20 km rond Uithoorn en de plaatsen uit het werkgebied, de veelgestelde vragen als `FAQPage`, en per soort feest een `Service`.
 - Alleen de plaats Uithoorn staat erin, geen huisadres.
 - Een vraag in `content/seo.ts` met een leeg antwoord wordt niet getoond. Vul alleen in wat klopt.
+
+## Prijscalculator en offertes
+
+Op **/prijs** beantwoorden bezoekers zes vragen: particulier of zakelijk, alleen DJ of ook geluid en licht, datum en tijden (minimaal 4 uur), aantal gasten, soort licht en tot slot hun gegevens (voornaam, achternaam, telefoon, e-mail). Ze zien een prijsindicatie en vragen een offerte aan.
+
+Op **/beheer** (achter de code `BEHEER_CODE`, of anders dezelfde code als de booth: `VERZOEKJES_CODE`):
+
+- **Prijzen:** uurprijs particulier en zakelijk, minimum aantal uren, geluid per aantal gasten, standaard licht, extra uitlichting, vaste kosten, btw, geldigheid en een tekst onderaan elke offerte. Alle bedragen exclusief btw. Zolang *Toon de prijsindicatie op de site* uit staat, ziet de bezoeker geen bedragen.
+- **Aanvragen:** elke aanvraag met de berekende offerte. Pas regels en bedragen aan, voeg een persoonlijk bericht toe en klik op *Akkoord, verstuur offerte*. Pas dan gaat de offerte per mail naar de klant. Er wordt nooit iets automatisch verstuurd.
+
+Bij een nieuwe aanvraag krijg je een mail (naar `OFFERTE_TO`, of anders `CALLBACK_TO` of het adres uit `content/site.ts`). Nodig in Vercel: de database (zie VERZOEKJES.md, stap 1) en `RESEND_API_KEY`, die er voor het terugbelformulier al staan.
 
 ## Content aanpassen
 

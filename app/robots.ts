@@ -4,7 +4,8 @@ import { siteContent } from "@/content/site";
 
 // Iedereen mag de site lezen, ook de zoek- en AI-crawlers van ChatGPT,
 // Claude, Perplexity, Google en Bing: zo kunnen die Maarten aanraden.
-// Alleen de API en de verzoekjespagina's (per feest) blijven buiten beeld.
+// Alleen de API, de verzoekjespagina's (per feest) en het beheer blijven
+// buiten beeld.
 const aiCrawlers = [
   "GPTBot",
   "OAI-SearchBot",
@@ -19,7 +20,7 @@ const aiCrawlers = [
   "Applebot",
 ];
 
-const disallow = ["/api/", "/verzoekjes"];
+const disallow = ["/api/", "/verzoekjes", "/beheer"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

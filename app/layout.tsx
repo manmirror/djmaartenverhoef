@@ -15,7 +15,10 @@ import "./globals.css";
 // zaal — dan komt het verzoek niet eens de deur uit. Op een feest is dat erger
 // dan af en toe een rare regel in de lijst, en daar staan de honeypot, de rem
 // per ip en de knop "Lijst wissen" al voor.
-const protectedRoutes = [{ path: "/api/terugbellen", method: "POST" }];
+const protectedRoutes = [
+  { path: "/api/terugbellen", method: "POST" },
+  { path: "/api/offerte", method: "POST" },
+];
 
 // De twee lettertypes uit het Midnight Fever-brandbook: Barlow Condensed Bold
 // voor koppen, Manrope (Regular en Bold) voor lopende tekst, menu en knoppen.

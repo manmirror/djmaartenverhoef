@@ -31,7 +31,11 @@ export default function ContactBlock({
             {heading}
           </h2>
           <p className="mf-contact-text">{text}</p>
-          <div className="mf-contact-actions"><PrimaryCta className="mf-btn-lg" /></div>
+          <div className="mf-contact-actions">
+            <PrimaryCta className="mf-btn-lg" />
+            <Link className="mf-btn mf-btn-outline mf-btn-lg" href="/prijs">
+              Bereken je prijs
+            </Link></div>
         </div>
 
         <dl className="mf-contact-details" data-reveal>

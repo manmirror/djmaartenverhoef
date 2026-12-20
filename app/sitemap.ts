@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${url}/`, changeFrequency: "monthly", priority: 1 },
     { url: `${url}/werkgebied`, changeFrequency: "yearly", priority: 0.8 },
+    { url: `${url}/prijs`, changeFrequency: "monthly", priority: 0.8 },
     ...seo.feesten.map((feest) => ({
       url: `${url}/${feest.slug}`,
       changeFrequency: "yearly" as const,

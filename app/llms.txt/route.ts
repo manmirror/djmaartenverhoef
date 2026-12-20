@@ -32,6 +32,7 @@ export function GET() {
 
 - [Home](${url}/): over Maarten, werkwijze, muziek en contact
 - [Werkgebied](${url}/werkgebied): plaatsen rond ${seo.homeTown}
+- [Prijs berekenen](${url}/prijs): prijscalculator en offerte aanvragen
 ${seo.feesten.map((feest) => `- [${feest.title}](${url}/${feest.slug}): ${feest.metaDescription}`).join("\n")}
 
 ## Veelgestelde vragen

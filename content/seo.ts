@@ -175,7 +175,7 @@ export const seo = {
       id: "kosten",
       question: "Wat kost een DJ?",
       answer:
-        "Dat hangt af van de datum, de locatie, de tijden en wat er aan geluid en licht nodig is. Stuur me een appje met die gegevens, dan weet je snel waar je aan toe bent.",
+        "Dat hangt af van de datum, de locatie, de draaitijden en wat er aan licht en geluid nodig is. Stuur me gerust een appje met je wensen of gebruik mijn DJ-calculator voor een snelle prijsindicatie. Zo weet je direct waar je aan toe bent!",
     },
     {
       id: "boeken",
