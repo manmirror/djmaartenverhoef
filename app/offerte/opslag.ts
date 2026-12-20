@@ -3,7 +3,13 @@
 
 import { geefOpslag } from "@/app/verzoekjes/redis";
 
-import { normaliseerPrijzen, type Keuzes, type Prijzen, type Regel } from "./prijzen";
+import {
+  normaliseerPrijzen,
+  normaliseerRegel,
+  type Keuzes,
+  type Prijzen,
+  type Regel,
+} from "./prijzen";
 
 const PRIJZEN = "offerte:prijzen";
 const AANVRAGEN = "offerte:aanvragen";
@@ -82,10 +88,19 @@ export async function bewaarAanvraag(aanvraag: Aanvraag): Promise<void> {
   await redis.hset(AANVRAGEN, { [aanvraag.id]: JSON.stringify(aanvraag) });
 }
 
+/** Oudere aanvragen hadden regels met alleen een bedrag. */
+function bijgewerkt(a: Aanvraag | null): Aanvraag | null {
+  if (!a?.id) return null;
+  return {
+    ...a,
+    regels: (a.regels ?? []).map(normaliseerRegel).filter((r): r is Regel => r !== null),
+  };
+}
+
 export async function leesAanvraag(id: string): Promise<Aanvraag | null> {
   const redis = geefOpslag();
   if (!redis) return null;
-  return leesJson(await redis.hget(AANVRAGEN, id)) as Aanvraag | null;
+  return bijgewerkt(leesJson(await redis.hget(AANVRAGEN, id)) as Aanvraag | null);
 }
 
 export async function leesAanvragen(): Promise<Aanvraag[]> {
@@ -93,8 +108,8 @@ export async function leesAanvragen(): Promise<Aanvraag[]> {
   if (!redis) return [];
   const alles = (await redis.hgetall(AANVRAGEN)) ?? {};
   return Object.values(alles)
-    .map((waarde) => leesJson(waarde) as Aanvraag | null)
-    .filter((a): a is Aanvraag => Boolean(a?.id))
+    .map((waarde) => bijgewerkt(leesJson(waarde) as Aanvraag | null))
+    .filter((a): a is Aanvraag => a !== null)
     .sort((a, b) => b.ontvangen.localeCompare(a.ontvangen));
 }
 

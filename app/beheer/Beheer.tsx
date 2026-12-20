@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { Aanvraag, AanvraagStatus } from "@/app/offerte/opslag";
 import {
+  aantalTekst,
   berekenOfferte,
+  maakRegel,
   euro,
   staffelLabel,
   totalen,
@@ -188,17 +190,24 @@ function AanvraagDetail({
   prijzen: Prijzen;
   bijgewerkt: (a: Aanvraag | null) => void;
 }) {
-  const [regels, setRegels] = useState<{ omschrijving: string; bedrag: string }[]>(
-    aanvraag.regels.map((r) => ({ omschrijving: r.omschrijving, bedrag: String(r.bedrag) }))
-  );
+  type Invoer = { omschrijving: string; aantal: string; prijs: string };
+  const naarInvoer = (r: Regel): Invoer => ({
+    omschrijving: r.omschrijving,
+    aantal: aantalTekst(r.aantal),
+    prijs: String(r.prijs).replace(".", ","),
+  });
+  const [regels, setRegels] = useState<Invoer[]>(aanvraag.regels.map(naarInvoer));
+  const zet = (i: number, veld: keyof Invoer, waarde: string) =>
+    setRegels(regels.map((x, j) => (j === i ? { ...x, [veld]: waarde } : x)));
   const [bericht, setBericht] = useState(aanvraag.bericht);
   const [status, setStatus] = useState<AanvraagStatus>(aanvraag.status);
   const [melding, setMelding] = useState("");
   const [bezig, setBezig] = useState(false);
 
+  const alsGetal = (w: string) => Number(w.replace(",", ".")) || 0;
   const alsRegels: Regel[] = regels
     .filter((r) => r.omschrijving.trim())
-    .map((r) => ({ omschrijving: r.omschrijving, bedrag: Number(r.bedrag.replace(",", ".")) || 0 }));
+    .map((r) => maakRegel(r.omschrijving, alsGetal(r.aantal), alsGetal(r.prijs)));
   const t = totalen(alsRegels, aanvraag.btwPercentage);
   const uren = duurUren(aanvraag.keuzes.begin, aanvraag.keuzes.eind);
 
@@ -238,7 +247,7 @@ function AanvraagDetail({
 
   function herbereken() {
     const nieuw = berekenOfferte(aanvraag.keuzes, prijzen);
-    if (nieuw) setRegels(nieuw.regels.map((r) => ({ omschrijving: r.omschrijving, bedrag: String(r.bedrag) })));
+    if (nieuw) setRegels(nieuw.regels.map(naarInvoer));
   }
 
   return (
@@ -274,20 +283,36 @@ function AanvraagDetail({
       </div>
 
       <h3 className="mf-admin-h3">Offerte {aanvraag.nummer}</h3>
-      <p className="mf-admin-muted">Bedragen exclusief btw. Pas aan wat nodig is; de klant ziet precies deze regels.</p>
+      <p className="mf-admin-muted">Prijzen per stuk of per uur, exclusief btw. Pas aan wat nodig is; de klant ziet precies deze regels.</p>
       <div className="mf-admin-lines">
-        {regels.map((r, i) => (
-          <div className="mf-admin-line" key={i}>
-            <label className="mf-sr" htmlFor={`r-${aanvraag.id}-${i}-o`}>Omschrijving regel {i + 1}</label>
-            <input id={`r-${aanvraag.id}-${i}-o`} value={r.omschrijving} onChange={(e) => setRegels(regels.map((x, j) => (j === i ? { ...x, omschrijving: e.target.value } : x)))} />
-            <label className="mf-sr" htmlFor={`r-${aanvraag.id}-${i}-b`}>Bedrag regel {i + 1}</label>
-            <input id={`r-${aanvraag.id}-${i}-b`} inputMode="decimal" value={r.bedrag} onChange={(e) => setRegels(regels.map((x, j) => (j === i ? { ...x, bedrag: e.target.value } : x)))} />
-            <button type="button" className="mf-admin-x" aria-label={`Verwijder regel ${i + 1}`} onClick={() => setRegels(regels.filter((_, j) => j !== i))}>×</button>
-          </div>
-        ))}
+        <div className="mf-admin-line mf-admin-regel mf-admin-regel-kop" aria-hidden="true">
+          <span>Omschrijving</span>
+          <span>Aantal</span>
+          <span>Prijs per stuk/uur</span>
+          <span>Totaal</span>
+          <span />
+        </div>
+        {regels.map((r, i) => {
+          const id = `r-${aanvraag.id}-${i}`;
+          return (
+            <div className="mf-admin-line mf-admin-regel" key={i}>
+              <label className="mf-sr" htmlFor={`${id}-o`}>Omschrijving regel {i + 1}</label>
+              <input id={`${id}-o`} value={r.omschrijving} onChange={(e) => zet(i, "omschrijving", e.target.value)} />
+              <label className="mf-sr" htmlFor={`${id}-a`}>Aantal regel {i + 1}</label>
+              <input id={`${id}-a`} inputMode="decimal" value={r.aantal} onChange={(e) => zet(i, "aantal", e.target.value)} />
+              <label className="mf-sr" htmlFor={`${id}-p`}>Prijs per stuk of uur, regel {i + 1}</label>
+              <span className="mf-admin-input">
+                <span aria-hidden="true">€</span>
+                <input id={`${id}-p`} inputMode="decimal" value={r.prijs} onChange={(e) => zet(i, "prijs", e.target.value)} />
+              </span>
+              <span className="mf-admin-regel-totaal">{euro(alsGetal(r.aantal) * alsGetal(r.prijs))}</span>
+              <button type="button" className="mf-admin-x" aria-label={`Verwijder regel ${i + 1}`} onClick={() => setRegels(regels.filter((_, j) => j !== i))}>×</button>
+            </div>
+          );
+        })}
       </div>
       <div className="mf-admin-row">
-        <button type="button" className="mf-btn mf-btn-outline mf-admin-small" onClick={() => setRegels([...regels, { omschrijving: "", bedrag: "0" }])}>+ Regel</button>
+        <button type="button" className="mf-btn mf-btn-outline mf-admin-small" onClick={() => setRegels([...regels, { omschrijving: "", aantal: "1", prijs: "0" }])}>+ Regel</button>
         <button type="button" className="mf-btn mf-btn-outline mf-admin-small" onClick={herbereken}>Herbereken met huidige prijzen</button>
       </div>
       <table className="mf-admin-totals">

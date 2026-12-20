@@ -6,7 +6,12 @@ import { Resend } from "resend";
 import { siteContent } from "@/content/site";
 
 import type { Aanvraag } from "./opslag";
-import { euro, totalen, urenTekst, duurUren } from "./prijzen";
+import { aantalTekst, euro, totalen, urenTekst, duurUren, type Regel } from "./prijzen";
+
+/** "5 x € 75,00 = € 375,00" */
+function regelTekst(r: Regel) {
+  return `${r.omschrijving}: ${aantalTekst(r.aantal)} x ${euro(r.prijs)} = ${euro(r.bedrag)}`;
+}
 
 // Zelfde afzender en ontvanger als het terugbelformulier.
 const FROM = process.env.CALLBACK_FROM || "Website <formulier@djmaartenverhoef.nl>";
@@ -80,7 +85,7 @@ export function meldNieuweAanvraag(a: Aanvraag, beheerUrl: string | null) {
     ...(a.opmerking ? ["", "Opmerking:", a.opmerking] : []),
     "",
     "Berekende offerte (excl. btw):",
-    ...a.regels.map((r) => `- ${r.omschrijving}: ${euro(r.bedrag)}`),
+    ...t.regels.map((r) => `- ${regelTekst(r)}`),
     `Subtotaal: ${euro(t.subtotaal)}`,
     `Btw ${a.btwPercentage}%: ${euro(t.btw)}`,
     `Totaal: ${euro(t.totaal)}`,
@@ -120,7 +125,7 @@ export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
     `OFFERTE ${a.nummer}`,
     ...feestRegels(a).map(([k, v]) => `${k}: ${v}`),
     "",
-    ...a.regels.map((r) => `${r.omschrijving}: ${euro(r.bedrag)}`),
+    ...t.regels.map(regelTekst),
     "",
     `Subtotaal (excl. btw): ${euro(t.subtotaal)}`,
     `Btw ${a.btwPercentage}%: ${euro(t.btw)}`,
@@ -137,8 +142,13 @@ export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
     `${siteContent.siteUrl.replace(/^https?:\/\//, "")} · ${telefoon}`,
   ].join("\n");
 
-  const rij = (links: string, rechts: string, sterk = false) =>
-    `<tr><td style="padding:8px 0;border-top:1px solid #e3d8c8;${sterk ? "font-weight:700;" : ""}">${links}</td><td style="padding:8px 0;border-top:1px solid #e3d8c8;text-align:right;white-space:nowrap;${sterk ? "font-weight:700;" : ""}">${rechts}</td></tr>`;
+  const cel = "padding:8px 0;border-top:1px solid #e3d8c8;";
+  const getal = `${cel}text-align:right;white-space:nowrap;padding-left:12px;`;
+  const regelRij = (r: Regel) =>
+    `<tr><td style="${cel}">${esc(r.omschrijving)}</td><td style="${getal}">${aantalTekst(r.aantal)}</td><td style="${getal}">${euro(r.prijs)}</td><td style="${getal}">${euro(r.bedrag)}</td></tr>`;
+  const rij = (links: string, rechts: string) =>
+    `<tr><td colspan="3" style="${cel}">${links}</td><td style="${getal}">${rechts}</td></tr>`;
+  const kop = "padding:0 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#4a4440;font-weight:700;";
 
   const html = `<!doctype html><html lang="nl"><body style="margin:0;background:#f3e9da;font-family:Arial,Helvetica,sans-serif;color:#171717;">
 <div style="max-width:600px;margin:0 auto;background:#ffffff;">
@@ -153,12 +163,14 @@ export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
 ${feestRegels(a).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#4a4440;width:120px;">${esc(k)}</td><td style="padding:4px 0;">${esc(v)}</td></tr>`).join("")}
 </table>
 <table style="width:100%;border-collapse:collapse;font-size:15px;">
-${a.regels.map((r) => rij(esc(r.omschrijving), euro(r.bedrag))).join("")}
+<tr><th style="${kop}text-align:left;">Omschrijving</th><th style="${kop}text-align:right;padding-left:12px;">Aantal</th><th style="${kop}text-align:right;padding-left:12px;">Prijs</th><th style="${kop}text-align:right;padding-left:12px;">Totaal</th></tr>
+${t.regels.map(regelRij).join("")}
 ${rij("Subtotaal (excl. btw)", euro(t.subtotaal))}
 ${rij(`Btw ${a.btwPercentage}%`, euro(t.btw))}
-<tr><td style="padding:12px 0;border-top:2px solid #171717;font-weight:700;font-size:18px;">Totaal${zakelijk ? " (incl. btw)" : ""}</td><td style="padding:12px 0;border-top:2px solid #171717;text-align:right;font-weight:700;font-size:18px;white-space:nowrap;">${euro(t.totaal)}</td></tr>
+<tr><td colspan="3" style="padding:12px 0;border-top:2px solid #171717;font-weight:700;font-size:18px;">Totaal${zakelijk ? " (incl. btw)" : ""}</td><td style="padding:12px 0;border-top:2px solid #171717;text-align:right;font-weight:700;font-size:18px;white-space:nowrap;">${euro(t.totaal)}</td></tr>
 </table>
-<p style="margin:22px 0 0;font-size:14px;color:#4a4440;">Deze offerte is geldig tot en met ${esc(geldigTekst)}.</p>
+<p style="margin:10px 0 0;font-size:13px;color:#4a4440;">Prijzen per stuk of per uur, exclusief btw.</p>
+<p style="margin:16px 0 0;font-size:14px;color:#4a4440;">Deze offerte is geldig tot en met ${esc(geldigTekst)}.</p>
 ${voet ? `<p style="margin:12px 0 0;font-size:14px;color:#4a4440;white-space:pre-line;">${esc(voet)}</p>` : ""}
 <p style="margin:26px 0 0;padding:16px 18px;background:#f3e9da;border-left:4px solid #f6a34b;">Akkoord? Antwoord op deze mail of app me op <strong>${esc(telefoon)}</strong>. Dan zet ik de datum voor je vast.</p>
 <p style="margin:26px 0 0;">Groet,<br>Maarten Verhoef</p>

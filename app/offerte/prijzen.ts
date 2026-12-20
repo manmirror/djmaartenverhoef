@@ -106,6 +106,8 @@ export function normaliseerPrijzen(invoer: unknown): Prijzen {
   };
 }
 
+const rond = (n: number) => Math.round(n * 100) / 100;
+
 // ---- tijden ----
 
 /** "21:30" → 1290 minuten. */
@@ -148,7 +150,45 @@ export type Keuzes = {
   licht: Licht | null;
 };
 
-export type Regel = { omschrijving: string; bedrag: number };
+/** Een regel op de offerte: aantal × prijs per stuk (of per uur) = bedrag. */
+export type Regel = {
+  omschrijving: string;
+  aantal: number;
+  /** Prijs per stuk of per uur, excl. btw. */
+  prijs: number;
+  /** aantal × prijs, afgerond op centen. */
+  bedrag: number;
+};
+
+export function maakRegel(omschrijving: string, aantal: number, prijs: number): Regel {
+  return { omschrijving, aantal, prijs, bedrag: rond(aantal * prijs) };
+}
+
+/** Oudere regels hadden alleen een bedrag: dat wordt 1 × dat bedrag. */
+export function normaliseerRegel(invoer: unknown): Regel | null {
+  const r = (invoer ?? {}) as Record<string, unknown>;
+  const omschrijving = String(r.omschrijving ?? "").trim().slice(0, 140);
+  if (!omschrijving) return null;
+  const getal = (w: unknown) => {
+    if (w === undefined || w === null || w === "") return NaN;
+    const n = typeof w === "number" ? w : Number(String(w ?? "").replace(",", "."));
+    return Number.isFinite(n) ? n : NaN;
+  };
+  let aantal = getal(r.aantal);
+  let prijs = getal(r.prijs);
+  if (Number.isNaN(aantal) || Number.isNaN(prijs)) {
+    aantal = 1;
+    prijs = Number.isNaN(getal(r.bedrag)) ? 0 : getal(r.bedrag);
+  }
+  aantal = Math.min(1000, Math.max(0, Math.round(aantal * 100) / 100));
+  prijs = Math.round(prijs * 100) / 100;
+  return maakRegel(omschrijving, aantal, prijs);
+}
+
+/** "5" of "4,5": een aantal zonder overbodige nullen. */
+export function aantalTekst(aantal: number): string {
+  return String(aantal).replace(".", ",");
+}
 
 export type Berekening = {
   regels: Regel[];
@@ -158,8 +198,6 @@ export type Berekening = {
   uren: number;
   gefactureerdeUren: number;
 };
-
-const rond = (n: number) => Math.round(n * 100) / 100;
 
 export function urenTekst(uren: number): string {
   return `${String(uren).replace(".", ",")} uur`;
@@ -173,34 +211,31 @@ export function berekenOfferte(k: Keuzes, p: Prijzen): Berekening | null {
   const uurprijs = k.soort === "zakelijk" ? p.djUurZakelijk : p.djUurParticulier;
 
   const regels: Regel[] = [
-    {
-      omschrijving: `DJ, ${urenTekst(gefactureerdeUren)} (${k.begin} tot ${k.eind})`,
-      bedrag: rond(gefactureerdeUren * uurprijs),
-    },
+    maakRegel(`DJ, per uur (${k.begin} tot ${k.eind})`, gefactureerdeUren, uurprijs),
   ];
 
   if (k.pakket === "compleet") {
     const index = Math.min(Math.max(0, k.personen), p.geluid.length - 1);
-    regels.push({
-      omschrijving: `Geluid, ${staffelLabel(p.geluid, index).toLowerCase()}`,
-      bedrag: p.geluid[index].prijs,
-    });
+    regels.push(
+      maakRegel(`Geluid, ${staffelLabel(p.geluid, index).toLowerCase()}`, 1, p.geluid[index].prijs)
+    );
     regels.push(
       k.licht === "extra"
-        ? { omschrijving: "Licht: extra uitlichting", bedrag: p.lichtExtra }
-        : { omschrijving: "Licht: standaard", bedrag: p.lichtStandaard }
+        ? maakRegel("Licht: extra uitlichting", 1, p.lichtExtra)
+        : maakRegel("Licht: standaard", 1, p.lichtStandaard)
     );
   }
 
   if (p.vasteKosten > 0) {
-    regels.push({ omschrijving: p.vasteKostenLabel, bedrag: p.vasteKosten });
+    regels.push(maakRegel(p.vasteKostenLabel, 1, p.vasteKosten));
   }
 
   return { ...totalen(regels, p.btwPercentage), uren, gefactureerdeUren };
 }
 
 /** Subtotaal, btw en totaal van een lijst regels (ook na aanpassen in het beheer). */
-export function totalen(regels: Regel[], btwPercentage: number) {
+export function totalen(invoer: Regel[], btwPercentage: number) {
+  const regels = invoer.map((r) => maakRegel(r.omschrijving, r.aantal, r.prijs));
   const subtotaal = rond(regels.reduce((som, r) => som + r.bedrag, 0));
   const btw = rond((subtotaal * btwPercentage) / 100);
   return { regels, subtotaal, btw, totaal: rond(subtotaal + btw) };

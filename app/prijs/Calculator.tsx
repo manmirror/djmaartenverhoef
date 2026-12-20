@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
+  aantalTekst,
   berekenOfferte,
   duurUren,
   euro,
@@ -380,12 +381,21 @@ export default function Calculator({ prijzen, whatsappHref }: Props) {
         {toon && berekening ? (
           <div className="mf-calc-price">
             <ul>
-              {berekening.regels.map((r) => (
-                <li key={r.omschrijving}>
-                  <span>{r.omschrijving}</span>
-                  <span>{euro(soort === "zakelijk" ? r.bedrag : r.bedrag * (1 + prijzen.btwPercentage / 100))}</span>
-                </li>
-              ))}
+              {berekening.regels.map((r) => {
+                // Particulieren zien alles inclusief btw, zakelijk exclusief.
+                const factor = soort === "zakelijk" ? 1 : 1 + prijzen.btwPercentage / 100;
+                return (
+                  <li key={r.omschrijving}>
+                    <span>
+                      {r.omschrijving}
+                      <small>
+                        {aantalTekst(r.aantal)} × {euro(r.prijs * factor)}
+                      </small>
+                    </span>
+                    <span>{euro(r.bedrag * factor)}</span>
+                  </li>
+                );
+              })}
             </ul>
             <p className="mf-calc-total">
               <span>Indicatie</span>

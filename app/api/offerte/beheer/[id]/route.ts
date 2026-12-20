@@ -8,7 +8,7 @@ import {
   type Aanvraag,
   type AanvraagStatus,
 } from "@/app/offerte/opslag";
-import type { Regel } from "@/app/offerte/prijzen";
+import { normaliseerRegel, type Regel } from "@/app/offerte/prijzen";
 
 export const runtime = "nodejs";
 
@@ -22,15 +22,8 @@ function pasAan(aanvraag: Aanvraag, body: Record<string, unknown>): Aanvraag {
   if (Array.isArray(body.regels)) {
     volgende.regels = body.regels
       .slice(0, 20)
-      .map((r) => {
-        const regel = (r ?? {}) as Record<string, unknown>;
-        const bedrag = Number(String(regel.bedrag ?? "").replace(",", "."));
-        return {
-          omschrijving: String(regel.omschrijving ?? "").trim().slice(0, 140),
-          bedrag: Number.isFinite(bedrag) ? Math.round(bedrag * 100) / 100 : 0,
-        } satisfies Regel;
-      })
-      .filter((r) => r.omschrijving);
+      .map(normaliseerRegel)
+      .filter((r): r is Regel => r !== null);
   }
   if (typeof body.bericht === "string") volgende.bericht = body.bericht.slice(0, 2000);
   if (STATUSSEN.includes(body.status as AanvraagStatus)) {

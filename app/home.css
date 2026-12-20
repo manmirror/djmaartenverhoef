@@ -2304,3 +2304,8 @@ html:has(.mf) body {
   color: var(--mf-black);
   text-decoration-color: var(--mf-raspberry);
 }
+.mf-calc-price li small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--mf-ink-soft);
+}
