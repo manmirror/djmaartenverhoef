@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { Aanvraag, AanvraagStatus } from "@/app/offerte/opslag";
 import {
+  MINIMUM_UREN_VAST,
   VOORKEUR_LABEL,
   aantalTekst,
   berekenOfferte,
@@ -426,6 +427,7 @@ function PrijzenForm({
         {getal("djUurParticulier", "Uurprijs particulier")}
         {getal("djUurZakelijk", "Uurprijs zakelijk")}
         {getal("minimumUren", "Minimaal aantal uren", "uur")}
+        <p className="mf-admin-muted">Minimaal {MINIMUM_UREN_VAST} uur; een lager getal wordt bij bewaren {MINIMUM_UREN_VAST}.</p>
       </div>
 
       <h2 className="mf-admin-h3">Geluid, per aantal gasten</h2>
