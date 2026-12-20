@@ -54,7 +54,7 @@ export function buildEmbed(raw: string): Embed | null {
     const clean = url.split("?")[0].replace(/^https?:\/\/m\.soundcloud\.com/i, "https://soundcloud.com");
     const params = new URLSearchParams({
       url: clean,
-      color: "#ff2f7e",
+      color: "#bb234d",
       auto_play: "false",
       hide_related: "true",
       show_comments: "false",

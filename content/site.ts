@@ -2,8 +2,8 @@
 //
 // Teksten aanpassen: verander gewoon de tekst tussen de aanhalingstekens.
 // Afbeeldingen toevoegen: zet het bestand in /public/images/ en vul hieronder
-//   het pad in als "/images/jouw-bestand.jpg" (laat op `null` staan voor de
-//   kleurverloop-placeholder).
+//   het pad in als "/images/jouw-bestand.jpg" (laat op `null` staan om de
+//   foto weg te laten).
 // Muziek toevoegen: zet het bestand in /public/music/ en vul hieronder het
 //   pad in als "/music/jouw-track.mp3" (of laat leeg en vul `externalUrl` in
 //   voor een link naar SoundCloud/Spotify).
@@ -13,27 +13,42 @@ export const siteContent = {
   siteUrl: "https://djmaartenverhoef.nl",
 
   eyebrow: "DJ · Uithoorn e.o. · sinds 1994",
-  // Groot woordmerk bovenaan: linkerhelft en rechterhelft.
-  heroTitleLine1: "DJ MAARTEN",
-  heroTitleLine2: "VERHOEF",
+  // De hoofdkop bovenaan: eerst de naam (klein), dan de slogan (groot).
+  heroName: "DJ Maarten Verhoef",
+  heroTitle: "Van eerste plaat tot lichten aan.",
   tagline:
     "Van intieme cafés tot Koningsdag op het plein — al ruim 30 jaar lees ik elke zaal (en plein) en hou ik de dansvloer vol.",
 
-  // Drie labels boven de grote hero-foto.
-  heroLabels: ["Bruiloften", "Bedrijfsfeesten", "Kroeg & festival"],
+  // Voor welke feesten je Maarten boekt; staat in de hero onder de tekst.
+  heroLabelsIntro: "Voor",
+  heroLabels: [
+    "Verjaardagen & jubilea",
+    "Privéfeesten",
+    "Bruiloften",
+    "Bedrijfsfeesten",
+    "Kroeg & festival",
+  ],
   // Grote sfeerfoto in de hero. Zet bv. "/images/hero.jpg", of laat op null.
-  heroImage: "/images/maarten-booth.jpg" as string | null,
+  // maarten-booth-midnight.jpg is maarten-booth.jpg met de warme Midnight
+  // Fever-kleuren (paars licht naar raspberry); het origineel staat er ook nog.
+  heroImage: "/images/maarten-booth-midnight.jpg" as string | null,
   // Wat er op de foto staat, voor schermlezers en zoekmachines.
-  heroImageAlt: "Maarten lachend achter zijn Pioneer DJ-set, in paars en roze licht",
+  heroImageAlt: "Maarten lachend achter zijn Pioneer DJ-set, in warm roze licht",
   // Welk deel van de foto in beeld blijft als hij bijgesneden wordt, als
   // "links-rechts boven-onder": "50% 50%" is het midden.
   heroImageFocus: "50% 45%",
-  // Tekst linksonder over de foto.
+  // Tekstvlak linksonder aan de foto.
   heroOverlayEyebrow: "Al ruim 30 jaar",
   heroOverlayTitle: "Dansvloer vol.",
-  // Kaartje rechtsonder over de foto.
-  heroCardName: "App met Maarten",
+  // Korte geruststelling onder de boekingsknop in de hero.
   heroCardText: "Direct antwoord, geen booker ertussen",
+
+  // ---- KNOPPEN ----
+  // De hoofdknop: overal op de site hetzelfde, opent WhatsApp met het
+  // vooraf ingevulde bericht hieronder.
+  primaryCtaLabel: "Check mijn beschikbaarheid",
+  // Tweede knop in de hero, naar de muziek.
+  musicCtaLabel: "Beluister mijn muziek",
 
   // Losse uitspraak-band onder de over-sectie.
   statementEyebrow: "Waarom een dj",
@@ -47,32 +62,28 @@ export const siteContent = {
   email: "feest@djmaartenverhoef.nl",
 
   sequenceHeading: "Van eerste contact tot lichten aan.",
-  // De stappen onder die kop. `color` bepaalt de streep en het nummer;
-  // kies uit var(--pink), var(--violet) of var(--orange).
+  // De stappen onder die kop. `number` is "01 — NAAM": het nummer en de
+  // naam worden apart getoond.
   steps: [
     {
       number: "01 — AFSTEMMEN",
       line: "Eerst even kennismaken.",
       text: "Datum, locatie, tijden, geluid, licht en natuurlijk de muziek. We bespreken wat je zoekt, wat er nodig is en wat het gaat kosten.",
-      color: "var(--pink)",
     },
     {
       number: "02 — LEZEN",
       line: "De zaal bepaalt de richting.",
       text: "Geen avond is hetzelfde. Ik start met een plan, maar lees de zaal en pas mijn muziekkeuze aan op wat er op de dansvloer gebeurt.",
-      color: "var(--violet)",
     },
     {
       number: "03 — VERZOEKEN",
       line: "Jij vraagt. Ik draai. Soms.",
       text: "Verzoekje? Altijd welkom. Past ’ie in de avond, dan draai ik ’m. Maar garanties zijn er niet — de dansvloer gaat voor.",
-      color: "var(--orange)",
     },
     {
       number: "04 — DANSEN",
       line: "Tot de lichten aangaan.",
       text: "De juiste platen, op het juiste moment. Opbouwen, doortrekken en zorgen dat de dansvloer blijft staan tot het echt klaar is.",
-      color: "var(--pink)",
     },
   ],
 
@@ -102,7 +113,7 @@ export const siteContent = {
     "Het Fort, De Kwakel",
   ],
 
-  // Linkerkaart van het drieluik: tekst in het midden, stijlen draaien eromheen.
+  // Muziekstijlen: getoond als een tracklist, kant A en kant B.
   chatHeading: "Eén dj, meerdere stijlen.",
   orbitStyles: [
     "Electro",
@@ -114,7 +125,7 @@ export const siteContent = {
     "Classics",
     "Feest",
   ],
-  // Kaart rechtsonder in het drieluik.
+  // Het appje-blok naast de stijlen.
   reachHeading: "Eén appje bij je vandaan.",
   reachButtonLabel: "Stuur een appje",
   chatText:
@@ -167,43 +178,31 @@ export const siteContent = {
     {
       label: "Koningsdag",
       image: null as string | null,
-      gradientFrom: "#ff2f7e",
-      gradientTo: "#3a0f2b",
       tall: true,
     },
     {
       label: "café De River",
       image: null as string | null,
-      gradientFrom: "#8b5cf6",
-      gradientTo: "#241638",
       tall: false,
     },
     {
       label: "Bruiloft",
       image: null as string | null,
-      gradientFrom: "#ff8a3d",
-      gradientTo: "#3a230f",
       tall: false,
     },
     {
       label: "Ibiza Night a/d Amstel",
       image: null as string | null,
-      gradientFrom: "#8b5cf6",
-      gradientTo: "#ff2f7e",
       tall: true,
     },
     {
       label: "Bloemenbeppie",
       image: null as string | null,
-      gradientFrom: "#3a0f2b",
-      gradientTo: "#ff2f7e",
       tall: false,
     },
     {
       label: "Qui Vive",
       image: null as string | null,
-      gradientFrom: "#241638",
-      gradientTo: "#8b5cf6",
       tall: false,
     },
   ],
@@ -227,7 +226,6 @@ export const siteContent = {
   tracks: [
     {
       title: "Startup Set - Koningsdag Uithoorn aan de Amstel 2025",
-      dotColor: "var(--pink)",
       embedUrl:
         "https://soundcloud.com/maartenverhoef/startup-set-koningsdag-uithoorn-aan-de-amstel-2025",
       audioFile: null as string | null,
@@ -312,7 +310,5 @@ export const siteContent = {
     "Gelukt! Je verzoek is verstuurd — Maarten belt je zo snel mogelijk terug.",
   callbackErrorMessage: "Er ging iets mis met versturen. Probeer het nog eens, of",
   callbackErrorLinkLabel: "app Maarten direct →",
-  // Groot woordmerk onderaan de pagina.
-  footerWordmark: "DJ MAARTEN VERHOEF",
   footerCopyright: "© 2026 djmaartenverhoef.nl",
 };
