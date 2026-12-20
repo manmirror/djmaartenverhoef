@@ -2320,3 +2320,33 @@ html:has(.mf) body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* iOS Safari geeft datum- en tijdvelden een eigen breedte en centreert de tekst */
+.mf-field input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+.mf-field input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+.mf-field input[type="date"],
+.mf-field select {
+  color-scheme: dark;
+}
+
+/* Smalle schermen: knoppen onder elkaar op volle breedte, in dezelfde volgorde als de tabvolgorde */
+@media (max-width: 479px) {
+  .mf-calc-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mf-calc-nav .mf-btn {
+    width: 100%;
+    margin-left: 0;
+    justify-content: center;
+  }
+}
