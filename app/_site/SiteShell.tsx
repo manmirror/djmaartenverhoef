@@ -44,7 +44,7 @@ export default function SiteShell({ children, home = false }: Props) {
     ...(settings.toonMedia ? [{ label: "Media", href: `${prefix}#media` }] : []),
     { label: "Muziek", href: `${prefix}#muziek` },
     { label: "Werkgebied", href: "/werkgebied" },
-    { label: "Prijs", href: "/prijs" },
+    { label: "Offerte", href: "/prijs" },
     { label: "Contact", href: `${prefix}#contact` },
   ];
 
@@ -113,7 +113,7 @@ export default function SiteShell({ children, home = false }: Props) {
                   <Link href="/werkgebied">Werkgebied</Link>
                 </li>
                 <li>
-                  <Link href="/prijs">Prijs berekenen</Link>
+                  <Link href="/prijs">Offerte aanvragen</Link>
                 </li>
               </ul>
             </div>

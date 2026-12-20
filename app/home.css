@@ -2203,41 +2203,6 @@ html:has(.mf) body {
 .mf-calc-summary dd {
   font-weight: 700;
 }
-.mf-calc-price {
-  margin-top: 20px;
-}
-.mf-calc-price li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 6px;
-  font-size: 0.9375rem;
-}
-.mf-calc-price li span:last-child {
-  white-space: nowrap;
-}
-.mf-calc-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  margin: 12px 0;
-  padding: 14px 16px;
-  background: var(--mf-black);
-  color: var(--mf-ivory);
-}
-.mf-calc-total span {
-  font-weight: 700;
-  color: var(--mf-amber);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.875rem;
-}
-.mf-calc-total strong {
-  font-family: var(--mf-display);
-  font-size: 1.75rem;
-  line-height: 1;
-}
 .mf-calc-summary > .mf-calc-hint {
   margin-top: 16px;
 }
@@ -2304,8 +2269,28 @@ html:has(.mf) body {
   color: var(--mf-black);
   text-decoration-color: var(--mf-raspberry);
 }
-.mf-calc-price li small {
-  display: block;
-  font-size: 0.875rem;
-  color: var(--mf-ink-soft);
+.mf-calc-services {
+  margin-top: 20px;
+}
+.mf-calc-services-title {
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mf-raspberry);
+}
+.mf-calc-services li {
+  display: flex;
+  gap: 12px;
+  padding-block: 6px;
+  font-weight: 700;
+}
+.mf-calc-services li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.55em;
+  background: var(--mf-raspberry);
 }

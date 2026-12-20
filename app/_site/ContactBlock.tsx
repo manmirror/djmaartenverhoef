@@ -34,7 +34,7 @@ export default function ContactBlock({
           <div className="mf-contact-actions">
             <PrimaryCta className="mf-btn-lg" />
             <Link className="mf-btn mf-btn-outline mf-btn-lg" href="/prijs">
-              Bereken je prijs
+              Vraag een offerte aan
             </Link></div>
         </div>
 

@@ -416,16 +416,8 @@ function PrijzenForm({
 
   return (
     <form className="mf-admin-prices" onSubmit={bewaar}>
-      <p className="mf-admin-muted">Alle bedragen exclusief btw. Particulieren zien op de site de prijs inclusief btw, zakelijke klanten exclusief.</p>
+      <p className="mf-admin-muted">Alle bedragen exclusief btw. Bezoekers van de site zien geen prijzen: ze staan alleen in de offerte die jij verstuurt.</p>
 
-      <label className="mf-admin-toggle">
-        <input type="checkbox" checked={p.toonPrijzen} onChange={(e) => setP({ ...p, toonPrijzen: e.target.checked })} />
-        <span>
-          <strong>Toon de prijsindicatie op de site</strong>
-          <br />
-          Uit: bezoekers vullen alles in, maar zien geen bedrag; ze krijgen jouw offerte.
-        </span>
-      </label>
 
       <h2 className="mf-admin-h3">DJ</h2>
       <div className="mf-admin-grid">

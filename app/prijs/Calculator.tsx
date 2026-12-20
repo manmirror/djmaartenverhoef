@@ -3,17 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
-  aantalTekst,
-  berekenOfferte,
   duurUren,
-  euro,
   staffelLabel,
   urenTekst,
-  type Keuzes,
   type Licht,
   type Pakket,
-  type Prijzen,
   type Soort,
+  type Staffel,
 } from "@/app/offerte/prijzen";
 
 type Stap = "soort" | "pakket" | "tijd" | "personen" | "licht" | "gegevens";
@@ -61,11 +57,16 @@ function vandaag(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-type Props = { prijzen: Prijzen; whatsappHref: string };
+type Props = {
+  minimumUren: number;
+  /** De groepen gasten (zonder prijzen: die ziet de bezoeker niet). */
+  groepen: Staffel[];
+  /** Vaste dienst die altijd meekomt, bv. "Voorrijden, opbouw en afbouw". */
+  extraDienst: string | null;
+  whatsappHref: string;
+};
 
-export default function Calculator({ prijzen, whatsappHref }: Props) {
-  const toon = prijzen.toonPrijzen;
-
+export default function Calculator({ minimumUren, groepen, extraDienst, whatsappHref }: Props) {
   const [soort, setSoort] = useState<Soort | null>(null);
   const [pakket, setPakket] = useState<Pakket | null>(null);
   const [datum, setDatum] = useState("");
@@ -98,7 +99,7 @@ export default function Calculator({ prijzen, whatsappHref }: Props) {
   const kopRef = useRef<HTMLHeadingElement>(null);
   const eersteRender = useRef(true);
 
-  const eindOpties = eindtijden(begin, prijzen.minimumUren);
+  const eindOpties = eindtijden(begin, minimumUren);
   // Past de gekozen eindtijd niet meer bij de begintijd, dan de eerste die past.
   const eindGeldig = eindOpties.some((o) => o.tijd === eind) ? eind : "";
 
@@ -111,7 +112,7 @@ export default function Calculator({ prijzen, whatsappHref }: Props) {
     kopRef.current?.focus();
   }, [index, klaar]);
 
-  const keuzes: Keuzes | null =
+  const keuzes =
     soort && pakket && eindGeldig && personen !== null
       ? {
           soort,
@@ -122,8 +123,23 @@ export default function Calculator({ prijzen, whatsappHref }: Props) {
           licht: pakket === "compleet" ? (licht ?? "standaard") : null,
         }
       : null;
-  const berekening = keuzes ? berekenOfferte(keuzes, prijzen) : null;
   const duur = eindGeldig ? duurUren(begin, eindGeldig) : null;
+
+  // Wat er in de offerte komt, zonder prijzen.
+  const diensten: string[] = [];
+  if (pakket) {
+    const uren = duur === null ? null : Math.max(minimumUren, Math.ceil(duur * 2) / 2);
+    diensten.push(uren ? `DJ, ${urenTekst(uren)}` : "DJ");
+    if (pakket === "compleet") {
+      diensten.push(
+        personen !== null
+          ? `Geluid, ${staffelLabel(groepen, personen).toLowerCase()}`
+          : "Geluidsinstallatie"
+      );
+      diensten.push(licht === "extra" ? "Extra uitlichting" : "Standaard licht");
+    }
+    if (extraDienst) diensten.push(extraDienst);
+  }
 
   function controleer(): string {
     if (stap === "soort" && !soort) return "Kies particulier of zakelijk.";
@@ -131,7 +147,7 @@ export default function Calculator({ prijzen, whatsappHref }: Props) {
     if (stap === "tijd") {
       if (!datum) return "Kies de datum van je feest.";
       if (datum < vandaag()) return "Die datum is al geweest.";
-      if (!eindGeldig) return `Kies een eindtijd. Een feest duurt minimaal ${prijzen.minimumUren} uur.`;
+      if (!eindGeldig) return `Kies een eindtijd. Een feest duurt minimaal ${minimumUren} uur.`;
     }
     if (stap === "personen" && personen === null) return "Kies hoeveel gasten er ongeveer komen.";
     if (stap === "licht" && !licht) return "Kies standaard licht of extra uitlichting.";
@@ -192,12 +208,6 @@ export default function Calculator({ prijzen, whatsappHref }: Props) {
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setGegevens((g) => ({ ...g, [naam]: e.target.value })),
   });
-
-  const totaalTekst = berekening
-    ? soort === "zakelijk"
-      ? `${euro(berekening.subtotaal)} excl. btw`
-      : `${euro(berekening.totaal)} incl. btw`
-    : null;
 
   if (klaar !== null) {
     return (
@@ -273,14 +283,14 @@ export default function Calculator({ prijzen, whatsappHref }: Props) {
                   </select>
                 </div>
               </div>
-              <p className="mf-calc-hint">Minimaal {prijzen.minimumUren} uur. Een eindtijd na middernacht kan gewoon.</p>
+              <p className="mf-calc-hint">Minimaal {minimumUren} uur. Een eindtijd na middernacht kan gewoon.</p>
             </div>
           )}
 
           {stap === "personen" && (
             <div className="mf-choices mf-choices-compact">
-              {prijzen.geluid.map((_, i) => (
-                <Keuze key={i} naam="personen" waarde={i} gekozen={personen} kies={setPersonen} titel={staffelLabel(prijzen.geluid, i)} />
+              {groepen.map((_, i) => (
+                <Keuze key={i} naam="personen" waarde={i} gekozen={personen} kies={setPersonen} titel={staffelLabel(groepen, i)} />
               ))}
             </div>
           )}
@@ -372,46 +382,25 @@ export default function Calculator({ prijzen, whatsappHref }: Props) {
               {eindGeldig && duur ? <><br />{begin} tot {eindGeldig} ({urenTekst(duur)})</> : null}
             </dd>
           </div>
-          <div><dt>Gasten</dt><dd>{personen !== null ? staffelLabel(prijzen.geluid, personen) : "—"}</dd></div>
+          <div><dt>Gasten</dt><dd>{personen !== null ? staffelLabel(groepen, personen) : "—"}</dd></div>
           {pakket === "compleet" && (
             <div><dt>Licht</dt><dd>{licht ? (licht === "extra" ? "Extra uitlichting" : "Standaard") : "—"}</dd></div>
           )}
         </dl>
 
-        {toon && berekening ? (
-          <div className="mf-calc-price">
+        {diensten.length > 0 && (
+          <div className="mf-calc-services">
+            <h3 className="mf-calc-services-title">Wat je krijgt</h3>
             <ul>
-              {berekening.regels.map((r) => {
-                // Particulieren zien alles inclusief btw, zakelijk exclusief.
-                const factor = soort === "zakelijk" ? 1 : 1 + prijzen.btwPercentage / 100;
-                return (
-                  <li key={r.omschrijving}>
-                    <span>
-                      {r.omschrijving}
-                      <small>
-                        {aantalTekst(r.aantal)} × {euro(r.prijs * factor)}
-                      </small>
-                    </span>
-                    <span>{euro(r.bedrag * factor)}</span>
-                  </li>
-                );
-              })}
+              {diensten.map((dienst) => (
+                <li key={dienst}>{dienst}</li>
+              ))}
             </ul>
-            <p className="mf-calc-total">
-              <span>Indicatie</span>
-              <strong>{totaalTekst}</strong>
-            </p>
-            <p className="mf-calc-hint">
-              Dit is een indicatie. De offerte die je krijgt is op maat en kan iets afwijken, bijvoorbeeld door de locatie.
-            </p>
           </div>
-        ) : (
-          <p className="mf-calc-hint">
-            {toon
-              ? "Beantwoord de vragen, dan zie je hier wat je ongeveer kwijt bent."
-              : "Na je aanvraag stuurt Maarten je een offerte op maat, met de prijs erin."}
-          </p>
         )}
+        <p className="mf-calc-hint">
+          Laat je gegevens achter, dan ontvang je per mail een offerte op maat, met de prijs erin.
+        </p>
       </aside>
     </div>
   );

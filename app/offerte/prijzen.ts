@@ -1,8 +1,8 @@
 // De prijzen en de berekening van een offerte. Gedeeld door de calculator op
 // de site, de server en het beheer, zodat iedereen precies hetzelfde rekent.
 //
-// Alle bedragen zijn in euro's EXCLUSIEF btw. Particulieren zien de prijs
-// inclusief btw, zakelijke klanten exclusief.
+// Alle bedragen zijn in euro's EXCLUSIEF btw. De bezoeker van de site ziet
+// geen prijzen; die staan alleen in de offerte die Maarten verstuurt.
 
 export type Soort = "particulier" | "zakelijk";
 export type Pakket = "dj" | "compleet";
@@ -16,8 +16,6 @@ export type Staffel = {
 };
 
 export type Prijzen = {
-  /** Alleen als dit aan staat, ziet de bezoeker bedragen. */
-  toonPrijzen: boolean;
   djUurParticulier: number;
   djUurZakelijk: number;
   minimumUren: number;
@@ -34,10 +32,9 @@ export type Prijzen = {
   offerteVoet: string;
 };
 
-// Beginwaarden: bewust allemaal 0 en verborgen. Maarten vult de echte prijzen
-// in via /beheer; tot die tijd ziet de bezoeker geen bedragen.
+// Beginwaarden: bewust allemaal 0. Maarten vult de echte prijzen in via
+// /beheer. Bezoekers zien nooit bedragen: die staan alleen in de offerte.
 export const STANDAARD_PRIJZEN: Prijzen = {
-  toonPrijzen: false,
   djUurParticulier: 0,
   djUurZakelijk: 0,
   minimumUren: 4,
@@ -90,7 +87,6 @@ export function normaliseerPrijzen(invoer: unknown): Prijzen {
   geluid.splice(eersteOpen + 1);
 
   return {
-    toonPrijzen: Boolean(p.toonPrijzen),
     djUurParticulier: getal(p.djUurParticulier, s.djUurParticulier),
     djUurZakelijk: getal(p.djUurZakelijk, s.djUurZakelijk),
     minimumUren: getal(p.minimumUren, s.minimumUren, 1, 12),

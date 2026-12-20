@@ -220,21 +220,6 @@
   display: grid;
   gap: 16px;
 }
-.mf-admin-toggle {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 16px;
-  border: 2px solid var(--mf-amber);
-  border-radius: 3px;
-  cursor: pointer;
-}
-.mf-admin-toggle input {
-  width: 22px;
-  height: 22px;
-  margin-top: 2px;
-  accent-color: var(--mf-amber);
-}
 @media (min-width: 720px) {
   .mf-admin-cols,
   .mf-admin-grid {
