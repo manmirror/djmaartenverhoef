@@ -29,7 +29,7 @@ function btwLabel(t: BtwTarief) {
 }
 
 // Zelfde afzender en ontvanger als het terugbelformulier.
-const FROM = process.env.CALLBACK_FROM || "Website <formulier@djmaartenverhoef.nl>";
+const FROM = process.env.CALLBACK_FROM || "DJ Maarten Verhoef <formulier@djmaartenverhoef.nl>";
 const TO = process.env.OFFERTE_TO || process.env.CALLBACK_TO || siteContent.email;
 
 export type MailUitkomst = { ok: true } | { ok: false; reden: string };

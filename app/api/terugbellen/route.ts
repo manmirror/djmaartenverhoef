@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 // route voor bounces, geen adres waar vandaan verstuurd mag worden.
 // Bewust een ander postvak dan de ontvanger: mail van en naar precies hetzelfde
 // adres wordt door ontvangende servers eerder als spoofing gelezen.
-const FROM = process.env.CALLBACK_FROM || "Website <formulier@djmaartenverhoef.nl>";
+const FROM = process.env.CALLBACK_FROM || "DJ Maarten Verhoef <formulier@djmaartenverhoef.nl>";
 
 // Waar de melding heen gaat. Standaard het adres uit content/site.ts, maar met
 // CALLBACK_TO kun je een ander postvak kiezen — handig als de mailprovider van

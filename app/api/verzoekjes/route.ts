@@ -143,7 +143,7 @@ async function mailDoor(verzoek: Verzoek, feestnaam: string) {
     return;
   }
 
-  const from = process.env.CALLBACK_FROM || "Website <formulier@djmaartenverhoef.nl>";
+  const from = process.env.CALLBACK_FROM || "DJ Maarten Verhoef <formulier@djmaartenverhoef.nl>";
   const to = process.env.VERZOEKJES_TO || process.env.CALLBACK_TO || siteContent.email;
 
   const { match } = verzoek;
