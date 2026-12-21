@@ -181,7 +181,7 @@ export const seo = {
       id: "boeken",
       question: "Hoe boek ik je?",
       answer:
-        "App je datum, locatie en het soort feest naar 06 21 21 13 13. Liever bellen? Laat onderaan de pagina je naam en nummer achter, dan bel ik je terug.",
+        "App je datum, locatie en het soort feest via WhatsApp. Liever bellen? Laat onderaan de pagina je naam en nummer achter, dan bel ik je terug.",
     },
     {
       id: "ervaring",
