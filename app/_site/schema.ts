@@ -20,7 +20,6 @@ export function businessSchema() {
     description: seo.businessDescription,
     slogan: siteContent.heroTitle,
     url: `${url}/`,
-    telephone: `+${siteContent.whatsappNumber}`,
     email: siteContent.email,
     image: `${url}${siteContent.heroImage ?? ""}`,
     logo: `${url}/brand/logo-hoofd-donker.svg`,
@@ -63,7 +62,6 @@ export function businessSchema() {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "boekingen",
-      telephone: `+${siteContent.whatsappNumber}`,
       email: siteContent.email,
       availableLanguage: "nl",
     },

@@ -1,14 +1,14 @@
 import Link from "next/link";
 
-import { phoneDisplay, whatsappBase } from "./links";
+import { whatsappBase } from "./links";
 
 type Item = { id: string; question: string; answer: string };
 
-// Woorden in een antwoord die vanzelf een link worden. Het telefoonnummer
-// opent WhatsApp.
+// Woorden in een antwoord die vanzelf een link worden. "WhatsApp" opent
+// WhatsApp.
 const LINKS: [string, string][] = [
   ["DJ-calculator", "/prijs"],
-  [phoneDisplay, whatsappBase],
+  ["WhatsApp", whatsappBase],
 ];
 
 function metLinks(tekst: string): React.ReactNode {

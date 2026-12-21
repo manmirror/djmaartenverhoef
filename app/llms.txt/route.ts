@@ -1,6 +1,8 @@
 import { seo } from "@/content/seo";
 import { siteContent } from "@/content/site";
 
+import { whatsappBase } from "../_site/links";
+
 // /llms.txt: een korte samenvatting in platte tekst voor AI-assistenten
 // (ChatGPT, Claude, Perplexity). Wordt opgebouwd uit dezelfde teksten als de
 // site, zodat hij nooit verouderd raakt.
@@ -8,7 +10,6 @@ export const dynamic = "force-static";
 
 export function GET() {
   const url = siteContent.siteUrl;
-  const phone = `+${siteContent.whatsappNumber}`;
   const places = [...seo.werkgebied.placesCore, ...seo.werkgebied.placesNearby].join(", ");
   const faq = seo.faq
     .filter((item) => item.answer.trim())
@@ -20,7 +21,7 @@ export function GET() {
 > ${seo.businessDescription}
 
 - Website: ${url}/
-- Boeken en beschikbaarheid: WhatsApp of bel ${phone}
+- Boeken en beschikbaarheid: via WhatsApp (${whatsappBase}) of per e-mail
 - E-mail: ${siteContent.email}
 - Gevestigd in: ${seo.homeTown}
 - Werkgebied: ${places}, en verder in een straal van ongeveer ${seo.radiusKm} km rond ${seo.homeTown}

@@ -59,11 +59,8 @@ export function datumTekst(datum: string): string {
   }).format(d);
 }
 
-function telefoonTekst(): string {
-  const n = siteContent.whatsappNumber;
-  const lokaal = n.startsWith("31") ? `0${n.slice(2)}` : n;
-  return [lokaal.slice(0, 2), ...(lokaal.slice(2).match(/.{1,2}/g) ?? [])].join(" ");
-}
+// Link die WhatsApp opent; het nummer zelf staat nergens als tekst in de mail.
+const whatsappLink = `https://wa.me/${siteContent.whatsappNumber}`;
 
 function soortTekst(a: Aanvraag) {
   return a.keuzes.soort === "zakelijk" ? "Zakelijk" : "Particulier";
@@ -130,7 +127,6 @@ export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
     month: "long",
     year: "numeric",
   }).format(geldigTot);
-  const telefoon = telefoonTekst();
   const zakelijk = a.keuzes.soort === "zakelijk";
 
   const tekst = [
@@ -150,12 +146,12 @@ export function offerteMail(a: Aanvraag, geldigDagen: number, voet: string) {
     `Deze offerte is geldig tot en met ${geldigTekst}.`,
     ...(voet ? ["", voet] : []),
     "",
-    `Akkoord? Antwoord op deze mail of app me op ${telefoon}. Dan zet ik de datum voor je vast.`,
+    `Akkoord? Antwoord op deze mail of stuur me een appje via WhatsApp: ${whatsappLink}. Dan zet ik de datum voor je vast.`,
     "",
     "Groet,",
     "Maarten Verhoef",
     "DJ Maarten Verhoef",
-    `${siteContent.siteUrl.replace(/^https?:\/\//, "")} · ${telefoon}`,
+    `${siteContent.siteUrl.replace(/^https?:\/\//, "")} · ${siteContent.email}`,
   ].join("\n");
 
   const cel = "padding:8px 0;border-top:1px solid #e3d8c8;";
@@ -188,10 +184,10 @@ ${t.btwPerTarief.map((b) => rij(esc(btwLabel(b)), euro(b.btw))).join("")}
 <p style="margin:10px 0 0;font-size:13px;color:#4a4440;">Prijzen per stuk of per uur, exclusief btw.</p>
 <p style="margin:16px 0 0;font-size:14px;color:#4a4440;">Deze offerte is geldig tot en met ${esc(geldigTekst)}.</p>
 ${voet ? `<p style="margin:12px 0 0;font-size:14px;color:#4a4440;white-space:pre-line;">${esc(voet)}</p>` : ""}
-<p style="margin:26px 0 0;padding:16px 18px;background:#f3e9da;border-left:4px solid #f6a34b;">Akkoord? Antwoord op deze mail of app me op <strong>${esc(telefoon)}</strong>. Dan zet ik de datum voor je vast.</p>
+<p style="margin:26px 0 0;padding:16px 18px;background:#f3e9da;border-left:4px solid #f6a34b;">Akkoord? Antwoord op deze mail of <a href="${esc(whatsappLink)}" style="color:#bb234d;font-weight:700;">stuur me een appje via WhatsApp</a>. Dan zet ik de datum voor je vast.</p>
 <p style="margin:26px 0 0;">Groet,<br>Maarten Verhoef</p>
 </div>
-<div style="background:#171717;color:#cdc3b5;padding:18px 32px;font-size:13px;">DJ Maarten Verhoef · ${esc(siteContent.siteUrl.replace(/^https?:\/\//, ""))} · ${esc(telefoon)} · ${esc(siteContent.email)}</div>
+<div style="background:#171717;color:#cdc3b5;padding:18px 32px;font-size:13px;">DJ Maarten Verhoef · ${esc(siteContent.siteUrl.replace(/^https?:\/\//, ""))} · ${esc(siteContent.email)}</div>
 </div></body></html>`;
 
   return { tekst, html, onderwerp: `Offerte ${a.nummer}: DJ op ${datumTekst(a.datum)}` };
