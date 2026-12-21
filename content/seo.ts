@@ -187,7 +187,7 @@ export const seo = {
       id: "ervaring",
       question: "Hoe lang draai je al?",
       answer:
-        "Sinds 1994. In ruim 30 jaar heb ik gedraaid op feesten, in cafés, bij sportclubs en op Koningsdag in Uithoorn.",
+        "Sinds 1994. In ruim 30 jaar heb ik gedraaid op feesten, in cafés, bij sportclubs, op pleinen en in feesttenten.",
     },
   ],
   // Welke vragen op de feest- en werkgebiedpagina's staan.
