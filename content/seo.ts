@@ -181,13 +181,13 @@ export const seo = {
       id: "boeken",
       question: "Hoe boek ik je?",
       answer:
-        "App je datum, locatie en het soort feest naar 06 21 21 13 13. Liever bellen? Laat onderaan de pagina je naam en nummer achter, dan bel ik je terug.",
+        "App je datum, locatie en het soort feest via WhatsApp. Liever bellen? Laat onderaan de pagina je naam en nummer achter, dan bel ik je terug.",
     },
     {
       id: "ervaring",
       question: "Hoe lang draai je al?",
       answer:
-        "Sinds 1994. In ruim 30 jaar heb ik gedraaid op feesten, in cafés, bij sportclubs en op Koningsdag in Uithoorn.",
+        "Sinds 1994. In ruim 30 jaar heb ik gedraaid op feesten, in cafés, bij sportclubs, op pleinen en in feesttenten.",
     },
   ],
   // Welke vragen op de feest- en werkgebiedpagina's staan.
