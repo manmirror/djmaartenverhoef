@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import Corner from "../Corner";
 import PrimaryCta from "./PrimaryCta";
-import { phoneDisplay } from "./links";
+import { whatsappWithText } from "./links";
 import { siteContent } from "@/content/site";
 
 // Het contactblok onderaan elke pagina: kop, tekst, hoofdknop en gegevens.
@@ -40,9 +40,12 @@ export default function ContactBlock({
 
         <dl className="mf-contact-details" data-reveal>
           <div>
-            <dt>WhatsApp of bellen</dt>
+            <dt>WhatsApp</dt>
             <dd>
-              <a href={`tel:+${settings.whatsappNumber}`}>{phoneDisplay}</a>
+              <a href={whatsappWithText} target="_blank" rel="noopener">
+                Stuur me een appje
+                <span className="mf-sr"> (opent WhatsApp)</span>
+              </a>
             </dd>
           </div>
           <div>
